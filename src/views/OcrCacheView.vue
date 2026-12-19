@@ -19,7 +19,6 @@
         </span>
       </div>
 
-      <StatusBox v-if="message" :status="msgStatus" :message="message" :visible="!!message" />
 
       <div v-if="loading" class="ev-url-hint"><i class="pi pi-spin pi-spinner"></i> Đang tải kho OCR...</div>
       <div v-else-if="!filtered.length" class="ev-ocr-empty">
@@ -100,8 +99,6 @@ const toast = useToast();
 const items = ref([]);
 const loading = ref(false);
 const search = ref('');
-const message = ref('');
-const msgStatus = ref('info');
 const previewUrl = ref('');
 const editContent = ref('');
 const savingUrl = ref('');
@@ -154,9 +151,8 @@ const thumbError = (e) => {
   e.target.style.visibility = 'hidden';
 };
 
-const notify = (status, text) => {
-  msgStatus.value = status;
-  message.value = text;
+const toastMsg = (severity, summary, detail) => {
+  toast.add({ severity, summary, detail, life: 5000 });
 };
 
 const load = async () => {
@@ -167,7 +163,7 @@ const load = async () => {
     if (!res.ok) throw new Error(data.error || `Lỗi tải kho OCR (HTTP ${res.status}).`);
     items.value = Array.isArray(data) ? data : [];
   } catch (err) {
-    notify('error', err.message);
+    toastMsg('error', 'Lỗi', err.message);
   } finally {
     loading.value = false;
   }
@@ -189,7 +185,7 @@ const saveLabel = async (item) => {
     if (!res.ok) throw new Error(data.error || 'Cập nhật nhãn thất bại.');
     item.label = editLabel.value.trim() || null;
     editingUrl.value = '';
-    notify('success', 'Đã cập nhật nhãn.');
+    toastMsg('success', 'Đã cập nhật nhãn', 'Nhãn của mục đã được lưu.');
   } catch (err) {
     toast.add({ severity: 'error', summary: 'Lỗi', detail: err.message, life: 5000 });
   }
@@ -222,7 +218,7 @@ const saveContent = async (item) => {
     item.content = editContent.value;
     item.content_length = item.content.length;
     item.updated_at = new Date().toISOString().slice(0, 19).replace('T', ' ');
-    notify('success', `Đã lưu nội dung cho "${item.label || defaultLabel(item)}".`);
+    toastMsg('success', 'Đã lưu nội dung', `Nội dung OCR cho "${item.label || defaultLabel(item)}" đã được cập nhật.`);
     toast.add({ severity: 'success', summary: 'Đã lưu', detail: 'Nội dung OCR đã được cập nhật vào kho.', life: 3000 });
   } catch (err) {
     toast.add({ severity: 'error', summary: 'Lỗi', detail: err.message, life: 5000 });
@@ -244,7 +240,7 @@ const rescan = async (item) => {
     item.content = data.results[0].content;
     item.content_length = item.content.length;
     item.updated_at = new Date().toISOString().slice(0, 19).replace('T', ' ');
-    notify('success', `Đã rescan lại nội dung cho "${item.label || defaultLabel(item)}".`);
+    toastMsg('success', 'Đã rescan', `Nội dung OCR cho "${item.label || defaultLabel(item)}" đã được quét lại.`);
   } catch (err) {
     toast.add({ severity: 'error', summary: 'Lỗi rescan', detail: err.message, life: 5000 });
   } finally {
@@ -258,7 +254,7 @@ const remove = async (item) => {
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || 'Xóa thất bại.');
     items.value = items.value.filter((x) => x.url !== item.url);
-    notify('success', `Đã xóa "${item.label || defaultLabel(item)}" khỏi kho OCR. Lần soạn tới ảnh này sẽ được quét lại (tốn chi phí model).`);
+    toastMsg('success', 'Đã xóa', `"${item.label || defaultLabel(item)}" đã bị xóa khỏi kho OCR. Lần soạn tới sẽ quét lại (tốn chi phí model).`);
   } catch (err) {
     toast.add({ severity: 'error', summary: 'Lỗi', detail: err.message, life: 5000 });
   }

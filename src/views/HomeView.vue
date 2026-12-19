@@ -5,7 +5,7 @@
         <span class="ev-pill ev-pill--blue">PHIÊN BẢN 1.0 · SOẠN GIÁO ÁN AI</span>
         <h2>Chào mừng bạn đến với EDUVERSE AI!</h2>
         <p>Chọn lớp và môn học ở thanh phía trên. EDUVERSE sẽ đọc nội dung sách giáo khoa từ nguồn công khai và soạn khung giáo án theo yêu cầu cần đạt mà bạn nhập.</p>
-        <Button label="Soạn giáo án cho lựa chọn này" icon="pi pi-arrow-right" iconPos="right" @click="$emit('navigate', 'lesson')" />
+        <Button label="Soạn giáo án cho lựa chọn này" icon="pi pi-arrow-right" iconPos="right" @click="go('lesson')" />
       </div>
       <div class="ev-hero__robot">🤖</div>
     </section>
@@ -15,7 +15,7 @@
       <span class="ev-muted">Chọn một chức năng</span>
     </div>
     <div class="ev-grid">
-      <div v-for="card in actions" :key="card.key" class="ev-card ev-action-card" @click="$emit('navigate', card.key)">
+      <div v-for="card in actions" :key="card.key" class="ev-card ev-action-card" @click="go(card.key)">
         <div class="ev-action-icon" :class="`tint-${card.tint}`">{{ card.icon }}</div>
         <h3>{{ card.title }}</h3>
         <p>{{ card.desc }}</p>
@@ -27,9 +27,11 @@
 </template>
 
 <script setup>
+import { useRouter } from 'vue-router';
 import StatusBox from '../components/ui/StatusBox.vue';
 
-defineEmits(['navigate']);
+const router = useRouter();
+const go = (key) => router.push(key === 'home' ? '/' : `/${key}`);
 
 const actions = [
   { key: 'catalog', title: 'Tra cứu học liệu', desc: 'Tạo liên kết tìm sách và bài học theo lớp, môn.', icon: '🔎', tint: 'sky' },

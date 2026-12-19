@@ -122,14 +122,18 @@ const addRaw = (raw) => {
 };
 
 const addUrl = () => {
-  if (addRaw(draft.value)) draft.value = '';
+  if (addRaw(draft.value)) {
+    draft.value = '';
+    if (!invalidMessage.value) return;
+  }
+  // Nhập mới hợp lệ đã clear error trong addRaw; nếu còn lỗi giữ nguyên để user thấy
 };
 
 const onPaste = (e) => {
   const text = e.clipboardData?.getData('text') || '';
   if (/[\s,;]/.test(text)) {
     e.preventDefault();
-    addRaw(text);
+    if (addRaw(text)) draft.value = '';
   }
 };
 
@@ -149,6 +153,7 @@ const removeUrl = (i) => {
 const startEdit = async (i) => {
   editingIndex.value = i;
   editValue.value = urls.value[i];
+  invalidMessage.value = '';
   await nextTick();
   const el = Array.isArray(editInput.value) ? editInput.value[0] : editInput.value;
   el?.focus();
@@ -176,6 +181,7 @@ const commitEdit = (i) => {
     invalidMessage.value = 'URL này đã tồn tại trong danh sách.';
     return;
   }
+  invalidMessage.value = '';
   urls.value[i] = v;
   sync();
   cancelEdit();

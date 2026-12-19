@@ -3,7 +3,7 @@
     <StatusBox status="info" message="Dán URL sách giáo khoa (ví dụ trang OLM có #page=7), nhập tên bài và yêu cầu cần đạt. Hệ thống sẽ đọc nội dung nguồn rồi tạo khung giáo án và lưu vào SQLite." visible />
     <SelectPanel ref="selectPanel" />
 
-    <SourceCard v-model:source-url="sourceUrl" />
+    <SourceCard v-model:source-urls="sourceUrls" />
 
     <div class="ev-card">
       <div class="ev-card-head">
@@ -32,6 +32,15 @@
 
     <div class="ev-row">
       <Button label="Tạo khung giáo án" icon="pi pi-magic" :loading="loading" @click="generateLesson" />
+      <Button
+        label="Rescan OCR"
+        icon="pi pi-refresh"
+        severity="secondary"
+        outlined
+        :loading="rescanning"
+        :disabled="loading || !sourceUrls.length"
+        @click="rescanOcr"
+      />
       <StatusBox :status="flowStatus" :message="flowMessage" :visible="!!flowMessage" />
     </div>
 
@@ -56,11 +65,52 @@ const lessonName = ref('Ôn tập các số đến 1000');
 const duration = ref('1 tiết');
 const goal = ref('Nhận biết được các số nhỏ hơn 1000');
 const content = ref('Biết được số nào lớn hơn số nào nhỏ hơn, số liền sau/liền trước');
-const sourceUrl = ref('https://olm.vn/thu-vien-so/doc-sach/shs-toan-tap-2.4491468836#page=125');
+const sourceUrls = ref(['https://cdn3.olm.vn/upload/thuvienso/sgk/2026/0514/4491468835-page-6-1778750018613.png']);
 const generated = ref('');
 const loading = ref(false);
 const flowStatus = ref('info');
 const flowMessage = ref('');
+const forceRescan = ref(false);
+const rescanning = ref(false);
+
+const rescanOcr = async () => {
+  const images = sourceUrls.value.filter((u) => /\.(png|jpe?g|webp|gif|bmp)(\?.*)?$/i.test(u));
+  if (!images.length) {
+    toast.add({ severity: 'warn', summary: 'Không có ảnh', detail: 'Rescan chỉ áp dụng cho URL ảnh.', life: 4000 });
+    return;
+  }
+  rescanning.value = true;
+  try {
+    const res = await fetch('/api/rescan', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ urls: images })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.error || `Rescan thất bại (HTTP ${res.status}).`);
+    }
+    const failures = data.failures || [];
+    if (failures.length) {
+      toast.add({
+        severity: 'warn',
+        summary: 'Một số ảnh rescan thất bại',
+        detail: failures.map((f) => `${f.url.split('/').pop() || f.url}: ${f.error}`).join(' | '),
+        life: 8000
+      });
+    }
+    toast.add({
+      severity: 'success',
+      summary: 'Đã rescan OCR',
+      detail: `Cập nhật lại kho OCR cho ${data.results.length} ảnh.`,
+      life: 4000
+    });
+  } catch (err) {
+    toast.add({ severity: 'error', summary: 'Lỗi rescan', detail: err.message, life: 5000 });
+  } finally {
+    rescanning.value = false;
+  }
+};
 
 const generateLesson = async () => {
   if (!lessonName.value || !goal.value) {
@@ -71,27 +121,50 @@ const generateLesson = async () => {
   const dur = selectPanel.value?.duration || duration.value;
   loading.value = true;
   flowStatus.value = 'loading';
-  flowMessage.value = 'Đang tải nội dung sách...';
+  flowMessage.value = `Đang đọc ${sourceUrls.value.length} nguồn...`;
   try {
+    if (!sourceUrls.value.length) {
+      throw new Error('Chưa có nguồn nào. Hãy thêm ít nhất một URL.');
+    }
     const fetchRes = await fetch('/api/fetch-book', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ url: sourceUrl.value })
+      body: JSON.stringify({ urls: sourceUrls.value, force: forceRescan.value })
     });
+    forceRescan.value = false;
     const bookData = await fetchRes.json().catch(() => ({}));
     if (!fetchRes.ok) {
-      throw new Error(bookData.error || `Không thể đọc nội dung sách (HTTP ${fetchRes.status}).`);
+      throw new Error(bookData.error || `Không thể đọc nguồn (HTTP ${fetchRes.status}).`);
     }
 
-    const bookContent = typeof bookData.content === 'string'
-      ? bookData.content.trim()
-      : bookData.results?.[0]?.content?.trim() || '';
-    if (!bookContent) {
-      throw new Error('Nguồn không trả về nội dung văn bản. Hãy kiểm tra URL hoặc dùng liên kết tài liệu/PDF công khai.');
+    const combined = typeof bookData.combined === 'string' && bookData.combined.trim()
+      ? bookData.combined.trim()
+      : (bookData.results || []).map((r) => `--- Nguồn: ${r.url} ---\n${r.content}`).join('\n\n');
+    if (!combined) {
+      throw new Error('Nguồn không trả về nội dung văn bản.');
+    }
+    const cachedCount = (bookData.results || []).filter((r) => r.cached).length;
+    const freshCount = (bookData.results || []).length - cachedCount;
+    const failures = bookData.failures || [];
+    if (cachedCount) {
+      toast.add({
+        severity: 'info',
+        summary: 'Dùng kho OCR',
+        detail: `${cachedCount} nguồn lấy từ kho OCR đã lưu (không tốn chi phí model).`,
+        life: 6000
+      });
+    }
+    if (failures.length) {
+      toast.add({
+        severity: 'warn',
+        summary: 'Một số nguồn đọc thất bại',
+        detail: failures.map((f) => `${f.url.split('/').pop() || f.url}: ${f.error}`).join(' | '),
+        life: 8000
+      });
     }
 
-    const excerpt = bookContent.slice(0, 800);
-    const suffix = bookContent.length > 800 ? '...' : '';
+    const excerpt = combined.slice(0, 2000);
+    const suffix = combined.length > 2000 ? '...' : '';
     generated.value = `KHUNG GIÁO ÁN\n${levelLabel()} - ${grade.value} - ${subject.value}\nBài: ${lessonName.value}\nThời lượng: ${dur}\n\nYÊU CẦU CẦN ĐẠT\n${goal.value}\n\nNỘI DUNG TỪ SÁCH\n${excerpt}${suffix}\n\nTIẾN TRÌNH\n1. Khởi động\n2. Hình thành kiến thức\n3. Luyện tập\n4. Vận dụng\n5. Đánh giá`;
 
     flowStatus.value = 'loading';
@@ -107,7 +180,7 @@ const generateLesson = async () => {
         duration: dur,
         goal: goal.value,
         content: content.value,
-        source_url: sourceUrl.value,
+        source_url: JSON.stringify(sourceUrls.value),
         generated_content: generated.value
       })
     });

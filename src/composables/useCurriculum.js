@@ -14,7 +14,7 @@ export const curriculum = {
 
 const labels = { primary: 'Tiểu học', middle: 'THCS', high: 'THPT' };
 const level = ref('primary');
-const grade = ref('Lớp 2');
+const grade = ref('Lớp 3');
 const subject = ref('Toán');
 const grades = computed(() => Object.keys(curriculum[level.value]));
 const subjects = computed(() => {

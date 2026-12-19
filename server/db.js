@@ -27,9 +27,39 @@ export async function initDB() {
       source_url TEXT,
       generated_content TEXT,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE TABLE IF NOT EXISTS ocr_cache (
+      url TEXT PRIMARY KEY,
+      content TEXT NOT NULL,
+      model TEXT,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )
   `);
   console.log('SQLite database initialized');
+}
+
+export async function getOcrCache(urls) {
+  if (!urls.length) return {};
+  const placeholders = urls.map(() => '?').join(',');
+  const rows = await db.all(
+    `SELECT url, content, updated_at FROM ocr_cache WHERE url IN (${placeholders})`,
+    urls
+  );
+  return Object.fromEntries(rows.map((r) => [r.url, r]));
+}
+
+export async function upsertOcrCache(url, content, model) {
+  const stmt = await db.prepare(`
+    INSERT INTO ocr_cache (url, content, model, updated_at)
+    VALUES (?, ?, ?, CURRENT_TIMESTAMP)
+    ON CONFLICT(url) DO UPDATE SET content = excluded.content, model = excluded.model, updated_at = CURRENT_TIMESTAMP
+  `);
+  await stmt.run(url, content, model || null);
+  await stmt.finalize();
+}
+
+export async function deleteOcrCache(url) {
+  await db.run('DELETE FROM ocr_cache WHERE url = ?', url);
 }
 
 export async function saveLessonPlan(data) {

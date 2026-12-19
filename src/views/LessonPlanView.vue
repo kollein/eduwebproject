@@ -6,31 +6,31 @@
     <SourceCard v-model:source-url="sourceUrl" />
 
     <div class="ev-card">
-      <div class="flex items-center gap-2 mb-4">
+      <div class="ev-card-head">
         <i class="pi pi-pencil"></i>
-        <span class="font-semibold">Thông tin bài học</span>
+        <span class="ev-card-head__title">Thông tin bài học</span>
       </div>
       <div class="ev-form-grid">
         <div>
           <label class="ev-field-label">Tên bài học</label>
-          <InputText v-model="lessonName" class="w-full" placeholder="Nhập đúng tên bài theo sách" />
+          <InputText v-model="lessonName" placeholder="Nhập đúng tên bài theo sách" />
         </div>
         <div>
           <label class="ev-field-label">Thời lượng</label>
-          <Dropdown v-model="duration" :options="['1 tiết', '2 tiết', '3 tiết', '4 tiết']" class="w-full" />
+          <Select v-model="duration" :options="['1 tiết', '2 tiết', '3 tiết', '4 tiết']" />
         </div>
       </div>
-      <div class="mt-3">
+      <div class="ev-mt">
         <label class="ev-field-label">Yêu cầu cần đạt</label>
-        <Textarea v-model="goal" rows="3" class="w-full" placeholder="Ghi yêu cầu cần đạt đã đối chiếu với chương trình/sách giáo viên..." />
+        <Textarea v-model="goal" rows="3" placeholder="Ghi yêu cầu cần đạt đã đối chiếu với chương trình/sách giáo viên..." />
       </div>
-      <div class="mt-3">
+      <div class="ev-mt">
         <label class="ev-field-label">Nội dung trọng tâm / ghi chú từ nguồn</label>
-        <Textarea v-model="content" rows="3" class="w-full" placeholder="Ghi ý chính, hoạt động, ví dụ hoặc số trang mà giáo viên đã xem ở nguồn..." />
+        <Textarea v-model="content" rows="3" placeholder="Ghi ý chính, hoạt động, ví dụ hoặc số trang mà giáo viên đã xem ở nguồn..." />
       </div>
     </div>
 
-    <div class="flex items-center gap-4">
+    <div class="ev-row">
       <Button label="Tạo khung giáo án" icon="pi pi-magic" :loading="loading" @click="generateLesson" />
       <StatusBox :status="flowStatus" :message="flowMessage" :visible="!!flowMessage" />
     </div>
@@ -78,14 +78,25 @@ const generateLesson = async () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ url: sourceUrl.value })
     });
-    const bookData = await fetchRes.json();
-    const bookContent = bookData[0]?.content || '';
+    const bookData = await fetchRes.json().catch(() => ({}));
+    if (!fetchRes.ok) {
+      throw new Error(bookData.error || `Không thể đọc nội dung sách (HTTP ${fetchRes.status}).`);
+    }
 
-    generated.value = `KHUNG GIÁO ÁN\n${levelLabel()} - ${grade.value} - ${subject.value}\nBài: ${lessonName.value}\nThời lượng: ${dur}\n\nYÊU CẦU CẦN ĐẠT\n${goal.value}\n\nNỘI DUNG TỪ SÁCH\n${bookContent.slice(0, 800)}...\n\nTIẾN TRÌNH\n1. Khởi động\n2. Hình thành kiến thức\n3. Luyện tập\n4. Vận dụng\n5. Đánh giá`;
+    const bookContent = typeof bookData.content === 'string'
+      ? bookData.content.trim()
+      : bookData.results?.[0]?.content?.trim() || '';
+    if (!bookContent) {
+      throw new Error('Nguồn không trả về nội dung văn bản. Hãy kiểm tra URL hoặc dùng liên kết tài liệu/PDF công khai.');
+    }
+
+    const excerpt = bookContent.slice(0, 800);
+    const suffix = bookContent.length > 800 ? '...' : '';
+    generated.value = `KHUNG GIÁO ÁN\n${levelLabel()} - ${grade.value} - ${subject.value}\nBài: ${lessonName.value}\nThời lượng: ${dur}\n\nYÊU CẦU CẦN ĐẠT\n${goal.value}\n\nNỘI DUNG TỪ SÁCH\n${excerpt}${suffix}\n\nTIẾN TRÌNH\n1. Khởi động\n2. Hình thành kiến thức\n3. Luyện tập\n4. Vận dụng\n5. Đánh giá`;
 
     flowStatus.value = 'loading';
     flowMessage.value = 'Đang lưu giáo án...';
-    await fetch('/api/lesson-plans', {
+    const saveRes = await fetch('/api/lesson-plans', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -100,6 +111,10 @@ const generateLesson = async () => {
         generated_content: generated.value
       })
     });
+    const saveData = await saveRes.json().catch(() => ({}));
+    if (!saveRes.ok) {
+      throw new Error(saveData.error || `Không thể lưu giáo án (HTTP ${saveRes.status}).`);
+    }
 
     flowStatus.value = 'success';
     flowMessage.value = 'Đã lưu giáo án vào cơ sở dữ liệu.';

@@ -1,25 +1,25 @@
 <template>
   <div class="ev-card">
-    <div class="flex items-center gap-2 mb-4">
+    <div class="ev-card-head">
       <i class="pi pi-sliders-h"></i>
-      <span class="font-semibold">Chọn lớp học & môn</span>
+      <span class="ev-card-head__title">Chọn lớp học &amp; môn</span>
     </div>
     <div class="ev-select-grid">
       <div>
         <label class="ev-field-label">Cấp học</label>
-        <Dropdown v-model="level" :options="levelOptions" optionLabel="label" optionValue="value" @change="updateGrade" class="w-full" />
+        <Select v-model="level" :options="levelOptions" optionLabel="label" optionValue="value" @change="updateGrade" />
       </div>
       <div>
         <label class="ev-field-label">Khối lớp</label>
-        <Dropdown v-model="grade" :options="grades" @change="updateSubject" class="w-full" />
+        <Select v-model="grade" :options="grades" @change="updateSubject" />
       </div>
       <div>
         <label class="ev-field-label">Môn học</label>
-        <Dropdown v-model="subject" :options="subjects" class="w-full" />
+        <Select v-model="subject" :options="subjects" />
       </div>
       <div>
         <label class="ev-field-label">Thời lượng</label>
-        <Dropdown v-model="duration" :options="['1 tiết', '2 tiết', '3 tiết', '4 tiết']" class="w-full" />
+        <Select v-model="duration" :options="['1 tiết', '2 tiết', '3 tiết', '4 tiết']" />
       </div>
     </div>
   </div>

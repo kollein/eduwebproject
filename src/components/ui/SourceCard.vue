@@ -1,14 +1,14 @@
 <template>
   <div class="ev-card">
-    <div class="flex items-center gap-2 mb-4">
+    <div class="ev-card-head">
       <i class="pi pi-link"></i>
-      <span class="font-semibold">Nguồn tài liệu</span>
+      <span class="ev-card-head__title">Nguồn tài liệu</span>
     </div>
     <label class="ev-field-label">URL sách giáo khoa (OLM)</label>
-    <InputText v-model="model" class="w-full" placeholder="https://olm.vn/..." />
-    <div v-if="previewUrl" class="mt-3 flex items-center gap-2 text-xs text-gray-500">
+    <InputText v-model="model" placeholder="https://olm.vn/..." />
+    <div v-if="previewUrl" class="ev-preview-url">
       <i class="pi pi-eye"></i>
-      <span class="truncate">{{ previewUrl }}</span>
+      <span class="ev-preview-url__text">{{ previewUrl }}</span>
     </div>
   </div>
 </template>

@@ -3,8 +3,8 @@
     <div class="ev-sidebar__logo">
       <div class="ev-sidebar__logo-badge">✦</div>
       <div>
-        <div class="font-bold text-gray-900">EDUVERSE AI</div>
-        <div class="text-xs text-gray-500">Không gian giáo viên</div>
+        <div class="ev-sidebar__name">EDUVERSE AI</div>
+        <div class="ev-sidebar__sub">Không gian giáo viên</div>
       </div>
     </div>
     <div class="ev-sidebar__label">KHÔNG GIAN LÀM VIỆC</div>

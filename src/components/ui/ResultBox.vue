@@ -1,8 +1,8 @@
 <template>
-  <div v-if="content" class="mt-6">
-    <div class="flex items-center gap-2 mb-3">
+  <div v-if="content" class="ev-mt-lg">
+    <div class="ev-card-head">
       <i class="pi pi-file-edit"></i>
-      <span class="font-semibold">Kết quả</span>
+      <span class="ev-card-head__title">Kết quả</span>
       <Button label="Sao chép" icon="pi pi-copy" text size="small" @click="copy" />
     </div>
     <div class="ev-result">

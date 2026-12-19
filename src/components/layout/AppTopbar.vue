@@ -4,7 +4,7 @@
       <div class="ev-topbar__crumb">EDUVERSE AI / KHÔNG GIAN GIÁO VIÊN</div>
       <div class="ev-topbar__title">{{ title }}</div>
     </div>
-    <div class="flex items-center gap-3">
+    <div class="ev-row ev-row--tight">
       <div class="ev-avatar">👩‍🏫</div>
     </div>
   </header>

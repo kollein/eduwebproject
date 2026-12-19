@@ -287,3 +287,73 @@ html, body {
   .ev-grid { grid-template-columns: 1fr; }
   .ev-hero__robot { display: none; }
 }
+
+/* Reusable component utilities (không phụ thuộc Tailwind) */
+.ev-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  color: var(--ev-text);
+}
+
+.ev-card-head__title {
+  font-weight: 600;
+}
+
+.ev-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.ev-row--tight { gap: 12px; }
+.ev-mt { margin-top: 12px; }
+.ev-mt-lg { margin-top: 24px; }
+
+.ev-sidebar__name { font-weight: 700; color: #111827; }
+.ev-sidebar__sub { font-size: 12px; color: #6b7280; }
+
+.ev-preview-url {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  color: var(--ev-text-muted);
+  font-size: 12px;
+}
+
+.ev-preview-url__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* PrimeVue 4 controls: luôn chiếm trọn cột form */
+.ev-card .p-select,
+.ev-card .p-inputtext,
+.ev-card .p-textarea {
+  width: 100%;
+}
+
+.ev-card .p-select,
+.ev-card .p-inputtext,
+.ev-card .p-textarea {
+  border-radius: 10px;
+}
+
+.p-select-overlay {
+  border: 1px solid var(--ev-border);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+
+.p-select-option { font-size: 14px; }
+
+@media (max-width: 560px) {
+  .ev-card { padding: 16px; }
+  .ev-row { align-items: stretch; }
+  .ev-row .p-button { width: 100%; }
+}

@@ -5,7 +5,7 @@ import axios from 'axios';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { initDB, saveLessonPlan, getLessonPlans, getLessonPlan, updateLessonPlan, deleteLessonPlan, getOcrCache, upsertOcrCache, deleteOcrCache, renameOcrCache, updateOcrContent, getAllOcrCache } from './db.js';
+import { initDB, saveLessonPlan, getLessonPlans, getLessonPlan, updateLessonPlan, deleteLessonPlan, getOcrCache, upsertOcrCache, deleteOcrCache, renameOcrCache, updateOcrContent, getAllOcrCache, savePracticeSet } from './db.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const TEMPLATES_DIR = path.join(__dirname, '..', 'src', 'lesson_plan_templates');
@@ -168,6 +168,27 @@ const fetchUrlContent = async (url) => {
   }
   return { content, title: result?.title || new URL(url).hostname };
 };
+
+app.post('/api/generate-practice', async (req, res) => {
+  const { level, grade, subject, lessonName, ocrContent } = req.body;
+  if (!lessonName || !ocrContent) return res.status(400).json({ error: 'Thiếu tên bài học hoặc nội dung OCR.' });
+  try {
+    const prompt = `Bạn là giáo viên ${subject || ''} tiểu học Việt Nam. Hãy tạo một phiếu bài tập hoàn chỉnh bằng tiếng Việt cho lớp ${grade || ''}, bài "${lessonName}". Dựa sát vào nội dung SGK OCR dưới đây, nhưng sáng tạo thêm bài tập phù hợp.\n\nNỘI DUNG OCR:\n${ocrContent}\n\nYÊU CẦU: Xuất Markdown; có tiêu đề, họ tên/lớp/ngày, hướng dẫn ngắn; 8-12 câu/bài tập đa dạng từ nhận biết đến vận dụng; câu hỏi cụ thể, không để placeholder; không đưa đáp án vào phần học sinh làm; cuối cùng thêm mục "ĐÁP ÁN VÀ HƯỚNG DẪN CHẤM" riêng cho giáo viên. Điều chỉnh theo đặc thù môn ${subject || ''}.`;
+    const generated = (await callPlanModel(prompt))
+      .replace(/^\s*```(?:markdown|md|text)?\s*\n?/i, '')
+      .replace(/\n?\s*```\s*$/i, '')
+      .trim();
+    const id = await savePracticeSet({
+      level, grade, subject, lesson_name: lessonName,
+      source_urls: JSON.stringify(req.body.sourceUrls || []),
+      generated_content: generated
+    });
+    res.json({ generated, model: PLAN_MODEL, id });
+  } catch (err) {
+    const msg = err.response?.data?.error?.message || err.message;
+    res.status(502).json({ error: `Tạo bài tập bằng AI thất bại: ${msg}` });
+  }
+});
 
 app.get('/api/lesson-plan-templates', (req, res) => {
   const templates = listPlanTemplates().map((t) => ({ id: t.id, file: t.file }));

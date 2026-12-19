@@ -38,9 +38,7 @@ defineProps({
 defineEmits(['navigate']);
 
 const navItems = [
-  { key: 'home', label: 'Tổng quan', icon: 'pi pi-home' },
-  { key: 'catalog', label: 'Tra cứu học liệu', icon: 'pi pi-search' },
-  { key: 'curriculum', label: 'Bản đồ chương trình', icon: 'pi pi-sitemap' },
+  { key: 'home', label: 'Trang chủ', icon: 'pi pi-home' },
   { key: 'lesson', label: 'Soạn giáo án', icon: 'pi pi-book' },
   { key: 'practice', label: 'Tạo bài tập', icon: 'pi pi-pencil' },
   { key: 'exam', label: 'Tạo đề kiểm tra', icon: 'pi pi-list' },

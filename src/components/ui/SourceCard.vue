@@ -3,6 +3,15 @@
     <div class="ev-card-head">
       <i class="pi pi-link"></i>
       <span class="ev-card-head__title">Nguồn tài liệu</span>
+      <Button
+        label="Copy"
+        icon="pi pi-copy"
+        text
+        size="small"
+        :disabled="!urls.length"
+        style="margin-left: auto"
+        @click.stop="copyUrls"
+      />
     </div>
     <label class="ev-field-label">URL trang sách (OLM) — Enter để thêm, nhiều ảnh cho bài nhiều trang</label>
     <div
@@ -63,11 +72,13 @@
 
 <script setup>
 import { ref, nextTick, watch } from 'vue';
+import { useToast } from 'primevue/usetoast';
 
 const props = defineProps({
   sourceUrls: { type: Array, default: () => [] }
 });
 const emit = defineEmits(['update:sourceUrls']);
+const toast = useToast();
 
 const draft = ref('');
 const editingIndex = ref(-1);
@@ -188,5 +199,14 @@ const commitEdit = (i) => {
 };
 
 const focusInput = () => newInput.value?.focus();
+
+const copyUrls = async () => {
+  try {
+    await navigator.clipboard.writeText(urls.value.join(','));
+    toast.add({ severity: 'success', summary: 'Đã sao chép URL', detail: `${urls.value.length} URL đã được copy, phân tách bằng dấu phẩy.`, life: 3000 });
+  } catch {
+    toast.add({ severity: 'error', summary: 'Không thể sao chép', detail: 'Trình duyệt không cho phép truy cập clipboard.', life: 4000 });
+  }
+};
 </script>
 

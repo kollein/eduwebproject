@@ -38,6 +38,16 @@ export async function initDB() {
     CREATE TABLE IF NOT EXISTS ocr_cache_meta (
       url TEXT PRIMARY KEY,
       label TEXT
+    );
+    CREATE TABLE IF NOT EXISTS practice_sets (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      level TEXT,
+      grade TEXT,
+      subject TEXT,
+      lesson_name TEXT NOT NULL,
+      source_urls TEXT,
+      generated_content TEXT NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )
   `);
   const cols = await db.all('PRAGMA table_info(lesson_plans)');
@@ -45,6 +55,21 @@ export async function initDB() {
     await db.exec('ALTER TABLE lesson_plans ADD COLUMN template TEXT');
   }
   console.log('SQLite database initialized');
+}
+
+export async function savePracticeSet(data) {
+  const stmt = await db.prepare(`
+    INSERT INTO practice_sets (level, grade, subject, lesson_name, source_urls, generated_content)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `);
+  const result = await stmt.run(data.level, data.grade, data.subject, data.lesson_name, data.source_urls, data.generated_content);
+  await stmt.finalize();
+  // Giữ tối đa 100 bài: xóa các bản ghi cũ nhất vượt quá giới hạn.
+  await db.run(`
+    DELETE FROM practice_sets
+    WHERE id NOT IN (SELECT id FROM practice_sets ORDER BY created_at DESC, id DESC LIMIT 100)
+  `);
+  return result.lastID;
 }
 
 export async function getOcrCache(urls) {

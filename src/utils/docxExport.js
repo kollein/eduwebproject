@@ -1,4 +1,4 @@
-import { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, BorderStyle } from 'docx';
+import { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, BorderStyle, Table, TableRow, TableCell, WidthType } from 'docx';
 import { saveAs } from 'file-saver';
 
 const isHeadingLine = (line) => {
@@ -18,24 +18,35 @@ const headingFor = (line) => {
   return HeadingLevel.HEADING_3;
 };
 
-// Chuyển markdown đơn giản (bold/italic/code) thành TextRun
+const decodeHtml = (text) => text
+  .replace(/&nbsp;/gi, ' ')
+  .replace(/&amp;/gi, '&')
+  .replace(/&lt;/gi, '<')
+  .replace(/&gt;/gi, '>')
+  .replace(/&quot;/gi, '"')
+  .replace(/&#39;/gi, "'");
+
+const splitHtmlBreaks = (text) => decodeHtml(text).split(/<br\s*\/?>/gi);
+
+// Chuyển markdown/HTML đơn giản thành TextRun, giữ line break trong cell.
 const mdRuns = (text, baseOpts = {}) => {
   const runs = [];
-  const regex = /(\*\*([^*]+)\*\*|\*([^*]+)\*|`([^`]+)`)/g;
-  let last = 0;
-  let m;
-  while ((m = regex.exec(text)) !== null) {
-    if (m.index > last) {
-      runs.push(new TextRun({ text: text.slice(last, m.index), ...baseOpts }));
+  for (const [lineIndex, line] of splitHtmlBreaks(text).entries()) {
+    if (lineIndex > 0) runs.push(new TextRun({ break: 1 }));
+    const regex = /(\*\*([^*]+)\*\*|\*([^*]+)\*|`([^`]+)`)/g;
+    let last = 0;
+    let match;
+    while ((match = regex.exec(line)) !== null) {
+      if (match.index > last) runs.push(new TextRun({ text: line.slice(last, match.index), ...baseOpts }));
+      if (match[2] !== undefined) runs.push(new TextRun({ text: match[2], bold: true, ...baseOpts }));
+      else if (match[3] !== undefined) runs.push(new TextRun({ text: match[3], italics: true, ...baseOpts }));
+      else runs.push(new TextRun({ text: match[4], font: 'Courier New', ...baseOpts }));
+      last = regex.lastIndex;
     }
-    if (m[2] !== undefined) runs.push(new TextRun({ text: m[2], bold: true, ...baseOpts }));
-    else if (m[3] !== undefined) runs.push(new TextRun({ text: m[3], italics: true, ...baseOpts }));
-    else if (m[4] !== undefined) runs.push(new TextRun({ text: m[4], font: 'Courier New', ...baseOpts }));
-    last = regex.lastIndex;
+    if (last < line.length) runs.push(new TextRun({ text: line.slice(last), ...baseOpts }));
+    if (!line && lineIndex === 0) runs.push(new TextRun({ text: '', ...baseOpts }));
   }
-  if (last < text.length) runs.push(new TextRun({ text: text.slice(last), ...baseOpts }));
-  if (!runs.length) runs.push(new TextRun({ text, ...baseOpts }));
-  return runs;
+  return runs.length ? runs : [new TextRun({ text: '', ...baseOpts })];
 };
 
 // Markdown table: mỗi hàng thành một dòng cột cách nhau bằng " | "
@@ -48,8 +59,8 @@ export const downloadLessonPlanDocx = async (content, fileName = 'giao-an') => {
   const lines = content.split('\n');
   const children = [];
 
-  for (const raw of lines) {
-    const line = raw.replace(/\s+$/, '');
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index].replace(/\s+$/, '');
     const t = line.trim();
 
     if (!t) {
@@ -59,13 +70,22 @@ export const downloadLessonPlanDocx = async (content, fileName = 'giao-an') => {
 
     if (isTableRow(line)) {
       if (isTableSeparator(line)) continue;
-      const cells = parseTableRow(line);
-      const runs = [];
-      cells.forEach((c, i) => {
-        if (i > 0) runs.push(new TextRun({ text: '    ' }));
-        runs.push(...mdRuns(c, i === 0 ? { bold: true } : {}));
-      });
-      children.push(new Paragraph({ children: runs, spacing: { after: 40 } }));
+      const rows = [];
+      let cursor = index;
+      while (cursor < lines.length && isTableRow(lines[cursor].trim())) {
+        if (!isTableSeparator(lines[cursor])) rows.push(parseTableRow(lines[cursor]));
+        cursor += 1;
+      }
+      const width = Math.max(...rows.map((row) => row.length));
+      children.push(new Table({
+        width: { size: 100, type: WidthType.PERCENTAGE },
+        rows: rows.map((row, rowIndex) => new TableRow({
+          children: Array.from({ length: width }, (_, cellIndex) => new TableCell({
+            children: [new Paragraph({ children: mdRuns(row[cellIndex] || '', rowIndex === 0 ? { bold: true } : {}) })]
+          }))
+        }))
+      }));
+      index = cursor - 1;
       continue;
     }
 

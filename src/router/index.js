@@ -2,11 +2,10 @@ import { createRouter, createWebHistory } from 'vue-router';
 import HomeView from '../views/HomeView.vue';
 import LessonPlanView from '../views/LessonPlanView.vue';
 import OcrCacheView from '../views/OcrCacheView.vue';
+import PracticeView from '../views/PracticeView.vue';
 
 const titles = {
-  home: 'Tổng quan',
-  catalog: 'Tra cứu học liệu',
-  curriculum: 'Bản đồ chương trình',
+  home: 'Trang chủ',
   lesson: 'Soạn giáo án',
   practice: 'Tạo bài tập',
   exam: 'Tạo đề kiểm tra',
@@ -35,9 +34,7 @@ const router = createRouter({
       component: LessonPlanView,
       meta: { title: titles.lesson, subView: 'edit' }
     },
-    { path: '/catalog', name: 'catalog', component: HomeView, meta: { title: titles.catalog } },
-    { path: '/curriculum', name: 'curriculum', component: HomeView, meta: { title: titles.curriculum } },
-    { path: '/practice', name: 'practice', component: HomeView, meta: { title: titles.practice } },
+    { path: '/practice', name: 'practice', component: PracticeView, meta: { title: titles.practice } },
     { path: '/exam', name: 'exam', component: HomeView, meta: { title: titles.exam } },
     { path: '/saved', name: 'saved', component: OcrCacheView, meta: { title: titles.saved } },
     { path: '/:pathMatch(.*)*', redirect: '/' }

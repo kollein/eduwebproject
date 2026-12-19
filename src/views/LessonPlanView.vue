@@ -52,11 +52,11 @@ const toast = useToast();
 const { level, grade, subject, levelLabel } = useCurriculum();
 
 const selectPanel = ref(null);
-const lessonName = ref('');
+const lessonName = ref('Ôn tập các số đến 1000');
 const duration = ref('1 tiết');
-const goal = ref('');
-const content = ref('');
-const sourceUrl = ref('https://olm.vn/thu-vien-so/doc-sach/shs-toan-tap-1.4491468835#page=7');
+const goal = ref('Nhận biết được các số nhỏ hơn 1000');
+const content = ref('Biết được số nào lớn hơn số nào nhỏ hơn, số liền sau/liền trước');
+const sourceUrl = ref('https://olm.vn/thu-vien-so/doc-sach/shs-toan-tap-2.4491468836#page=125');
 const generated = ref('');
 const loading = ref(false);
 const flowStatus = ref('info');

@@ -26,6 +26,7 @@ export async function initDB() {
       content TEXT,
       source_url TEXT,
       generated_content TEXT,
+      template TEXT,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
     CREATE TABLE IF NOT EXISTS ocr_cache (
@@ -39,6 +40,10 @@ export async function initDB() {
       label TEXT
     )
   `);
+  const cols = await db.all('PRAGMA table_info(lesson_plans)');
+  if (!cols.some((c) => c.name === 'template')) {
+    await db.exec('ALTER TABLE lesson_plans ADD COLUMN template TEXT');
+  }
   console.log('SQLite database initialized');
 }
 
@@ -95,12 +100,12 @@ export async function getAllOcrCache() {
 
 export async function saveLessonPlan(data) {
   const stmt = await db.prepare(`
-    INSERT INTO lesson_plans (level, grade, subject, lesson_name, duration, goal, content, source_url, generated_content)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO lesson_plans (level, grade, subject, lesson_name, duration, goal, content, source_url, generated_content, template)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
   const result = await stmt.run(
     data.level, data.grade, data.subject, data.lesson_name, data.duration,
-    data.goal, data.content, data.source_url, data.generated_content
+    data.goal, data.content, data.source_url, data.generated_content, data.template || null
   );
   await stmt.finalize();
   return result.lastID;
@@ -118,12 +123,12 @@ export async function updateLessonPlan(id, data) {
   const stmt = await db.prepare(`
     UPDATE lesson_plans
     SET level = ?, grade = ?, subject = ?, lesson_name = ?, duration = ?,
-        goal = ?, content = ?, source_url = ?, generated_content = ?
+        goal = ?, content = ?, source_url = ?, generated_content = ?, template = ?
     WHERE id = ?
   `);
   const result = await stmt.run(
     data.level, data.grade, data.subject, data.lesson_name, data.duration,
-    data.goal, data.content, data.source_url, data.generated_content, id
+    data.goal, data.content, data.source_url, data.generated_content, data.template || null, id
   );
   await stmt.finalize();
   return result.changes;

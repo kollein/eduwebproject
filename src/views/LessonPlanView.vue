@@ -57,6 +57,10 @@
           <label class="ev-field-label">Thời lượng</label>
           <Select v-model="duration" :options="['1 tiết', '2 tiết', '3 tiết', '4 tiết']" />
         </div>
+        <div>
+          <label class="ev-field-label">Template giáo án</label>
+          <Select v-model="template" :options="templates" optionLabel="label" optionValue="id" placeholder="Chọn template" />
+        </div>
       </div>
       <div class="ev-mt">
         <label class="ev-field-label">Yêu cầu cần đạt</label>
@@ -111,6 +115,8 @@ const { level, grade, subject, levelLabel } = useCurriculum();
 const selectPanel = ref(null);
 const lessonName = ref('');
 const duration = ref('1 tiết');
+const template = ref('');
+const templates = ref([]);
 const goal = ref('');
 const content = ref('');
 const sourceUrls = ref([]);
@@ -184,6 +190,7 @@ const fillPlan = (p) => {
     sourceUrls.value = p.source_url ? [p.source_url] : [];
   }
   generated.value = p.generated_content || '';
+  if (p.template) template.value = p.template;
 };
 
 const openPlan = (p) => router.push({ name: 'lesson-edit', params: { id: p.id } });
@@ -204,7 +211,19 @@ const removePlan = async (p) => {
   }
 };
 
-onMounted(loadPlans);
+onMounted(() => {
+  loadPlans();
+  fetch('/api/lesson-plan-templates')
+    .then((r) => r.json())
+    .then((data) => {
+      templates.value = (Array.isArray(data) ? data : []).map((t) => ({
+        id: t.id,
+        label: t.id === '5512' ? 'Công văn 5512 (đầy đủ: Mục tiêu – Thiết bị – Tiến trình 4 hoạt động)' : 'Công văn 2345 (Yêu cầu cần đạt – Đồ dùng – Hoạt động chính)'
+      }));
+      if (templates.value.length && !template.value) template.value = templates.value[0].id;
+    })
+    .catch(() => {});
+});
 
 // Đồng bộ subView/editingId khi URL đổi (reload, back/forward, điều hướng)
 watch(() => route.name, (name) => {
@@ -318,8 +337,28 @@ const generateLesson = async () => {
       });
     }
 
-    // Lưu TOÀN BỘ nội dung nguồn; chỉ hiển thị gọn trong khung xem trước
-    generated.value = `KHUNG GIÁO ÁN\n${levelLabel()} - ${grade.value} - ${subject.value}\nBài: ${lessonName.value}\nThời lượng: ${dur}\n\nYÊU CẦU CẦN ĐẠT\n${goal.value}\n\nNỘI DUNG TỪ SÁCH\n${combined}\n\nTIẾN TRÌNH\n1. Khởi động\n2. Hình thành kiến thức\n3. Luyện tập\n4. Vận dụng\n5. Đánh giá`;
+    // Gọi LLM soạn giáo án theo template, dùng nội dung OCR từ kho làm nguồn
+    flowMessage.value = 'AI đang soạn giáo án theo template (có thể mất 1-3 phút)...';
+    const genRes = await fetch('/api/generate-lesson-plan', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        template: template.value,
+        level: levelLabel(),
+        grade: grade.value,
+        subject: subject.value,
+        lessonName: lessonName.value,
+        duration: dur,
+        goal: goal.value,
+        content: content.value,
+        ocrContent: combined
+      })
+    });
+    const genData = await genRes.json().catch(() => ({}));
+    if (!genRes.ok) {
+      throw new Error(genData.error || `Soạn giáo án thất bại (HTTP ${genRes.status}).`);
+    }
+    generated.value = genData.generated;
 
     flowStatus.value = 'loading';
     flowMessage.value = editingId.value ? 'Đang cập nhật giáo án...' : 'Đang lưu giáo án...';
@@ -335,7 +374,8 @@ const generateLesson = async () => {
         goal: goal.value,
         content: content.value,
         source_url: JSON.stringify(sourceUrls.value),
-        generated_content: generated.value
+        generated_content: generated.value,
+        template: template.value || null
       })
     });
     const saveData = await saveRes.json().catch(() => ({}));

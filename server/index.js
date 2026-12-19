@@ -2,7 +2,13 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import axios from 'axios';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import { initDB, saveLessonPlan, getLessonPlans, getLessonPlan, updateLessonPlan, deleteLessonPlan, getOcrCache, upsertOcrCache, deleteOcrCache, renameOcrCache, updateOcrContent, getAllOcrCache } from './db.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const TEMPLATES_DIR = path.join(__dirname, '..', 'src', 'lesson_plan_templates');
 
 dotenv.config();
 
@@ -11,8 +17,92 @@ app.use(cors());
 app.use(express.json());
 
 const XKIRO_KEY = process.env.XKIRO_API_KEY;
+const PLAN_MODEL = process.env.XKIRO_PLAN_MODEL || 'openai/gpt-6-luna';
 const IMAGE_RE = /\.(png|jpe?g|webp|gif|bmp)(\?.*)?$/i;
 const VISION_MODEL = process.env.XKIRO_VISION_MODEL || 'anthropic/claude-haiku-5.5';
+
+const listPlanTemplates = () => {
+  try {
+    return fs.readdirSync(TEMPLATES_DIR)
+      .filter((f) => f.endsWith('.md'))
+      .map((f) => {
+        const content = fs.readFileSync(path.join(TEMPLATES_DIR, f), 'utf-8');
+        return { id: f.replace(/\.md$/, ''), file: f, content };
+      });
+  } catch {
+    return [];
+  }
+};
+
+const getPlanTemplate = (id) =>
+  listPlanTemplates().find((t) => t.id === id) || null;
+
+const SUBJECT_GUIDES = {
+  'Toán': 'Là môn Toán tiểu học: trình bày các ví dụ với số liệu cụ thể, dùng bảng (hàng trăm/chục/đơn vị khi phù hợp), bài tập luyện tập có đáp án, sử dụng ký hiệu toán học chuẩn (> < =, +, −, ×, :).',
+  'Tiếng Việt': 'Là môn Tiếng Việt: tách rõ hoạt động Đọc / Viết / Nói và Nghe, nêu đoạn văn hoặc bài đọc mẫu ngắn phù hợp lứa tuổi, từ khóa cần dạy, câu hỏi đọc hiểu.',
+  'Tiếng Anh': 'Là môn Ngoại ngữ: cấu trúc theo warm-up – presentation – practice – production, từ vựng + mẫu câu cụ thể, hoạt động nghe-nói là trọng tâm, dùng hình ảnh/trò chơi ngôn ngữ.',
+  'Khoa học': 'Là môn Khoa học: nêu thí nghiệm/quan sát cụ thể, ghi nhớ an toàn, bảng ghi kết quả quan sát.',
+  'Lịch sử và Địa lí': 'Là môn Lịch sử và Địa lí: nêu mốc thời gian/nơi cụ thể, hoạt động quan sát tranh bản đồ, kể chuyện lịch sử sinh động.',
+  'Đạo đức': 'Là môn Đạo đức: dùng tình huống có vấn đề (scenario) gần gũi học sinh, hoạt động đóng vai, liên hệ bản thân cụ thể.'
+};
+
+const buildPlanPrompt = ({ templateContent, templateId, level, grade, subject, lessonName, duration, goal, content, ocrContent }) => {
+  const subjectGuide = SUBJECT_GUIDES[subject] || `Là môn ${subject}: điều chỉnh hoạt động và học liệu phù hợp đặc thù môn học.`;
+  const today = new Date().toLocaleDateString('vi-VN');
+
+  return `Bạn là chuyên gia soạn giáo án tiểu học Việt Nam theo chương trình GDPT 2018. Hãy soạn KẾ HOẠCH BÀI DẠY hoàn chỉnh, chuyên nghiệp bằng tiếng Việt.
+
+## THÔNG TIN BÀI HỌC
+- Cấp học: ${level}
+- Lớp: ${grade}
+- Môn học: ${subject}
+- Tên bài học: ${lessonName}
+- Số tiết: ${duration}
+- Yêu cầu cần đạt (theo chương trình): ${goal || '(tự xác định phù hợp chương trình)'}
+- Nội dung trọng tâm giáo viên ghi chú: ${content || '(không có)'}
+- Ngày soạn: ${today}
+
+## NỘI DUNG TRANG SÁCH GIÁO KHOA ĐÃ QUÉT (OCR)
+Đây là nội dung thật của bài học từ SGK — CỐT LÕI để xây dựng hoạt động, bài tập, ví dụ. Tận dụng tối đa các bài tập, số liệu, câu hỏi có trong đó:
+"""
+${ocrContent || '(không có nội dung sách — hãy soạn dựa trên chương trình chuẩn)'}
+"""
+
+## ĐẶC THÙ MÔN HỌC (phải tuân theo)
+${subjectGuide}
+
+## TEMPLATE BẮT BUỘC (id: ${templateId})
+Soạn giáo án theo ĐÚNG cấu trúc, thứ tự mục, cách đánh số và các cột bảng của template này. Thay mọi placeholder [${'['}...] bằng nội dung cụ thể của bài học — KHÔNG để lại placeholder nào. KHÔNG thêm/bớt mục lớn so với template:
+"""
+${templateContent}
+"""
+
+## QUY TẮC SẢN XUẤT
+1. Xuất nội dung thuần dạng Markdown duy nhất (bắt đầu bằng "# KẾ HOẠCH BÀI DẠY"), không giải thích thêm, không đóng gói trong code block.
+2. Hoạt động dạy học phải cụ thể đến mức giáo viên đọc là dạy được ngay: câu hỏi dẫn dắt viết nguyên văn, bài tập luyện tập lấy từ/bám sát SGK đã quét (ghi rõ "Bài N" của SGK), có đáp án gợi ý cho bài tập.
+3. Phân bổ thời lượng hợp lý trong ${duration}.
+4. Năng lực chung (tự chủ, giao tiếp hợp tác, giải quyết vấn đề) và phẩm chất phải viết biểu hiện cụ thể gắn với bài học này, không viết chung chung.
+5. Với bảng trong template: giữ nguyên cú pháp bảng Markdown của template.
+6. Mục "Điều chỉnh sau bài dạy" để trống dạng gợi ý (vì là mục ghi sau khi dạy).`;
+};
+
+const callPlanModel = async (prompt) => {
+  const response = await axios.post(
+    'https://api.xkiro.com/v1/chat/completions',
+    {
+      model: PLAN_MODEL,
+      max_tokens: 8000,
+      messages: [{ role: 'user', content: prompt }]
+    },
+    {
+      timeout: 300000,
+      headers: { Authorization: `Bearer ${XKIRO_KEY}`, 'Content-Type': 'application/json' }
+    }
+  );
+  const content = response.data?.choices?.[0]?.message?.content?.trim() || '';
+  if (!content) throw new Error('Model không trả về nội dung giáo án.');
+  return content;
+};
 
 const isImageUrl = (url) => IMAGE_RE.test(url);
 
@@ -78,6 +168,42 @@ const fetchUrlContent = async (url) => {
   }
   return { content, title: result?.title || new URL(url).hostname };
 };
+
+app.get('/api/lesson-plan-templates', (req, res) => {
+  const templates = listPlanTemplates().map((t) => ({ id: t.id, file: t.file }));
+  res.json(templates);
+});
+
+app.post('/api/generate-lesson-plan', async (req, res) => {
+  const { template, level, grade, subject, lessonName, duration, goal, content, ocrContent } = req.body;
+  if (!template || !lessonName) {
+    return res.status(400).json({ error: 'Thiếu template hoặc tên bài học.' });
+  }
+  const tpl = getPlanTemplate(template);
+  if (!tpl) return res.status(400).json({ error: `Không tìm thấy template "${template}".` });
+  if (!XKIRO_KEY) return res.status(500).json({ error: 'Chưa cấu hình XKIRO_API_KEY ở backend.' });
+
+  try {
+    const prompt = buildPlanPrompt({
+      templateContent: tpl.content,
+      templateId: tpl.id,
+      level: level || 'primary',
+      grade: grade || '',
+      subject: subject || '',
+      lessonName,
+      duration: duration || '1 tiết',
+      goal,
+      content,
+      ocrContent
+    });
+    const generated = await callPlanModel(prompt);
+    res.json({ generated, model: PLAN_MODEL, template: tpl.id });
+  } catch (err) {
+    const msg = err.response?.data?.error?.message || err.message;
+    console.error(`Plan generation failed: ${msg}`);
+    res.status(502).json({ error: `Soạn giáo án bằng AI thất bại: ${msg}` });
+  }
+});
 
 app.get('/api/lesson-plans', async (req, res) => {
   try {

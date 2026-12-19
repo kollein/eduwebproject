@@ -2,7 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import axios from 'axios';
-import { initDB, saveLessonPlan, getLessonPlans, getLessonPlan, updateLessonPlan, deleteLessonPlan, getOcrCache, upsertOcrCache, deleteOcrCache, renameOcrCache, getAllOcrCache } from './db.js';
+import { initDB, saveLessonPlan, getLessonPlans, getLessonPlan, updateLessonPlan, deleteLessonPlan, getOcrCache, upsertOcrCache, deleteOcrCache, renameOcrCache, updateOcrContent, getAllOcrCache } from './db.js';
 
 dotenv.config();
 
@@ -218,8 +218,16 @@ app.get('/api/ocr-cache', async (req, res) => {
 app.put('/api/ocr-cache/:urlEncoded', async (req, res) => {
   try {
     const url = decodeURIComponent(req.params.urlEncoded);
-    await renameOcrCache(url, req.body.label);
-    res.json({ message: 'Đã cập nhật nhãn' });
+    const { label, content } = req.body;
+    let changed = 0;
+    if (typeof content === 'string') {
+      changed = await updateOcrContent(url, content);
+      if (!changed) return res.status(404).json({ error: 'Không tìm thấy trong kho OCR.' });
+    }
+    if ('label' in req.body) {
+      await renameOcrCache(url, label);
+    }
+    res.json({ message: 'Đã cập nhật' });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

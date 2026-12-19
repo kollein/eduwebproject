@@ -13,9 +13,9 @@
       </div>
 
       <div class="ev-ocr-toolbar">
-        <span class="p-input-icon-left ev-ocr-search">
-          <i class="pi pi-search"></i>
-          <InputText v-model="search" placeholder="Tìm theo nhãn hoặc URL..." />
+        <span class="ev-ocr-search">
+          <i class="pi pi-search ev-ocr-search__icon"></i>
+          <InputText v-model="search" class="ev-ocr-search__input" placeholder="Tìm theo nhãn hoặc URL (có dấu hoặc không dấu)..." />
         </span>
       </div>
 
@@ -29,7 +29,16 @@
 
       <div v-else class="ev-ocr-list">
         <div v-for="item in filtered" :key="item.url" class="ev-ocr-item">
-          <img v-if="isImage(item.url)" :src="item.url" alt="" class="ev-ocr-item__thumb" loading="lazy" @error="thumbError" />
+          <a
+            v-if="isImage(item.url)"
+            :href="item.url"
+            target="_blank"
+            rel="noopener"
+            class="ev-ocr-item__thumb-link"
+            title="Mở ảnh trong tab mới"
+          >
+            <img :src="item.url" alt="" class="ev-ocr-item__thumb" loading="lazy" @error="thumbError" />
+          </a>
           <div v-else class="ev-ocr-item__thumb ev-ocr-item__thumb--doc"><i class="pi pi-file"></i></div>
 
           <div class="ev-ocr-item__body">
@@ -46,12 +55,19 @@
             <div class="ev-ocr-item__meta">
               <span class="ev-ocr-badge"><i class="pi pi-align-left"></i> {{ formatLength(item.content_length) }}</span>
               <span class="ev-ocr-badge ev-ocr-badge--muted"><i class="pi pi-clock"></i> {{ formatDate(item.updated_at) }}</span>
-              <button class="ev-ocr-icon-btn" title="Xem nội dung" @click="togglePreview(item)">
+              <button class="ev-ocr-icon-btn" :title="previewUrl === item.url ? 'Đóng và sửa nội dung' : 'Xem / sửa nội dung'" @click="togglePreview(item)">
                 <i :class="previewUrl === item.url ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"></i>
               </button>
             </div>
-            <div v-if="previewUrl === item.url" class="ev-ocr-preview">
-              <pre>{{ item.content }}</pre>
+            <div v-if="previewUrl === item.url" class="ev-ocr-editor">
+              <Textarea v-model="editContent" rows="10" class="ev-ocr-editor__textarea" />
+              <div class="ev-ocr-editor__footer">
+                <span class="ev-ocr-editor__hint">Sửa trực tiếp nội dung OCR nếu model quét thiếu hoặc sai.</span>
+                <div class="ev-row ev-row--tight">
+                  <Button label="Lưu nội dung" icon="pi pi-check" size="small" :loading="savingUrl === item.url" @click="saveContent(item)" />
+                  <Button label="Đóng" icon="pi pi-times" severity="secondary" text size="small" @click="closeEditor" />
+                </div>
+              </div>
             </div>
           </div>
 
@@ -78,16 +94,22 @@ const search = ref('');
 const message = ref('');
 const msgStatus = ref('info');
 const previewUrl = ref('');
+const editContent = ref('');
+const savingUrl = ref('');
 const editingUrl = ref('');
 const editLabel = ref('');
 const rescanningUrl = ref('');
 
+const removeDiacritics = (s) =>
+  s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
+
 const isImage = (u) => /\.(png|jpe?g|webp|gif|bmp)(\?.*)?$/i.test(u);
 const filtered = computed(() => {
-  const q = search.value.trim().toLowerCase();
+  const q = removeDiacritics(search.value.trim().toLowerCase());
   if (!q) return items.value;
   return items.value.filter((i) =>
-    (i.label || '').toLowerCase().includes(q) || i.url.toLowerCase().includes(q)
+    removeDiacritics((i.label || '').toLowerCase()).includes(q) ||
+    removeDiacritics(i.url.toLowerCase()).includes(q)
   );
 });
 
@@ -159,7 +181,39 @@ const saveLabel = async (item) => {
 };
 
 const togglePreview = (item) => {
-  previewUrl.value = previewUrl.value === item.url ? '' : item.url;
+  if (previewUrl.value === item.url) {
+    previewUrl.value = '';
+  } else {
+    previewUrl.value = item.url;
+    editContent.value = item.content;
+  }
+};
+
+const closeEditor = () => {
+  previewUrl.value = '';
+  editContent.value = '';
+};
+
+const saveContent = async (item) => {
+  savingUrl.value = item.url;
+  try {
+    const res = await fetch(`/api/ocr-cache/${encodeURIComponent(item.url)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content: editContent.value })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Lưu nội dung thất bại.');
+    item.content = editContent.value;
+    item.content_length = item.content.length;
+    item.updated_at = new Date().toISOString().slice(0, 19).replace('T', ' ');
+    notify('success', `Đã lưu nội dung cho "${item.label || defaultLabel(item)}".`);
+    toast.add({ severity: 'success', summary: 'Đã lưu', detail: 'Nội dung OCR đã được cập nhật vào kho.', life: 3000 });
+  } catch (err) {
+    toast.add({ severity: 'error', summary: 'Lỗi', detail: err.message, life: 5000 });
+  } finally {
+    savingUrl.value = '';
+  }
 };
 
 const rescan = async (item) => {

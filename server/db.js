@@ -66,6 +66,15 @@ export async function deleteOcrCache(url) {
   await db.run('DELETE FROM ocr_cache WHERE url = ?', url);
 }
 
+export async function updateOcrContent(url, content) {
+  const stmt = await db.prepare(`
+    UPDATE ocr_cache SET content = ?, updated_at = CURRENT_TIMESTAMP WHERE url = ?
+  `);
+  const result = await stmt.run(content, url);
+  await stmt.finalize();
+  return result.changes;
+}
+
 export async function renameOcrCache(url, label) {
   const stmt = await db.prepare(`
     INSERT INTO ocr_cache_meta (url, label) VALUES (?, ?)

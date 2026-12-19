@@ -62,7 +62,7 @@
 </template>
 
 <script setup>
-import { ref, nextTick } from 'vue';
+import { ref, nextTick, watch } from 'vue';
 
 const props = defineProps({
   sourceUrls: { type: Array, default: () => [] }
@@ -76,6 +76,11 @@ const invalidMessage = ref('');
 const newInput = ref(null);
 const editInput = ref(null);
 const urls = ref([...props.sourceUrls]);
+
+// Đồng bộ khi parent fill form (ví dụ vào route /lesson/:id/edit)
+watch(() => props.sourceUrls, (nv) => {
+  urls.value = [...(nv || [])];
+});
 
 const IMAGE_RE = /\.(png|jpe?g|webp|gif|bmp)(\?.*)?$/i;
 const isValidUrl = (s) => {

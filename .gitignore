@@ -24,12 +24,6 @@ lerna-debug.log*
 .env.*
 !.env.example
 
-# Local SQLite database
-*.db
-*.db-journal
-*.sqlite
-*.sqlite3
-
 # Caches and coverage
 .cache/
 .npm/

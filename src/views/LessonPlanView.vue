@@ -1,0 +1,115 @@
+<template>
+  <div class="ev-stack">
+    <StatusBox status="info" message="Dán URL sách giáo khoa (ví dụ trang OLM có #page=7), nhập tên bài và yêu cầu cần đạt. Hệ thống sẽ đọc nội dung nguồn rồi tạo khung giáo án và lưu vào SQLite." visible />
+    <SelectPanel ref="selectPanel" />
+
+    <SourceCard v-model:source-url="sourceUrl" />
+
+    <div class="ev-card">
+      <div class="flex items-center gap-2 mb-4">
+        <i class="pi pi-pencil"></i>
+        <span class="font-semibold">Thông tin bài học</span>
+      </div>
+      <div class="ev-form-grid">
+        <div>
+          <label class="ev-field-label">Tên bài học</label>
+          <InputText v-model="lessonName" class="w-full" placeholder="Nhập đúng tên bài theo sách" />
+        </div>
+        <div>
+          <label class="ev-field-label">Thời lượng</label>
+          <Dropdown v-model="duration" :options="['1 tiết', '2 tiết', '3 tiết', '4 tiết']" class="w-full" />
+        </div>
+      </div>
+      <div class="mt-3">
+        <label class="ev-field-label">Yêu cầu cần đạt</label>
+        <Textarea v-model="goal" rows="3" class="w-full" placeholder="Ghi yêu cầu cần đạt đã đối chiếu với chương trình/sách giáo viên..." />
+      </div>
+      <div class="mt-3">
+        <label class="ev-field-label">Nội dung trọng tâm / ghi chú từ nguồn</label>
+        <Textarea v-model="content" rows="3" class="w-full" placeholder="Ghi ý chính, hoạt động, ví dụ hoặc số trang mà giáo viên đã xem ở nguồn..." />
+      </div>
+    </div>
+
+    <div class="flex items-center gap-4">
+      <Button label="Tạo khung giáo án" icon="pi pi-magic" :loading="loading" @click="generateLesson" />
+      <StatusBox :status="flowStatus" :message="flowMessage" :visible="!!flowMessage" />
+    </div>
+
+    <ResultBox :content="generated" />
+  </div>
+</template>
+
+<script setup>
+import { ref } from 'vue';
+import { useToast } from 'primevue/usetoast';
+import SelectPanel from '../components/layout/SelectPanel.vue';
+import SourceCard from '../components/ui/SourceCard.vue';
+import StatusBox from '../components/ui/StatusBox.vue';
+import ResultBox from '../components/ui/ResultBox.vue';
+import { useCurriculum } from '../composables/useCurriculum';
+
+const toast = useToast();
+const { level, grade, subject, levelLabel } = useCurriculum();
+
+const selectPanel = ref(null);
+const lessonName = ref('');
+const duration = ref('1 tiết');
+const goal = ref('');
+const content = ref('');
+const sourceUrl = ref('https://olm.vn/thu-vien-so/doc-sach/shs-toan-tap-1.4491468835#page=7');
+const generated = ref('');
+const loading = ref(false);
+const flowStatus = ref('info');
+const flowMessage = ref('');
+
+const generateLesson = async () => {
+  if (!lessonName.value || !goal.value) {
+    toast.add({ severity: 'warn', summary: 'Thiếu thông tin', detail: 'Vui lòng nhập tên bài và yêu cầu cần đạt', life: 3000 });
+    return;
+  }
+
+  const dur = selectPanel.value?.duration || duration.value;
+  loading.value = true;
+  flowStatus.value = 'loading';
+  flowMessage.value = 'Đang tải nội dung sách...';
+  try {
+    const fetchRes = await fetch('/api/fetch-book', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: sourceUrl.value })
+    });
+    const bookData = await fetchRes.json();
+    const bookContent = bookData[0]?.content || '';
+
+    generated.value = `KHUNG GIÁO ÁN\n${levelLabel()} - ${grade.value} - ${subject.value}\nBài: ${lessonName.value}\nThời lượng: ${dur}\n\nYÊU CẦU CẦN ĐẠT\n${goal.value}\n\nNỘI DUNG TỪ SÁCH\n${bookContent.slice(0, 800)}...\n\nTIẾN TRÌNH\n1. Khởi động\n2. Hình thành kiến thức\n3. Luyện tập\n4. Vận dụng\n5. Đánh giá`;
+
+    flowStatus.value = 'loading';
+    flowMessage.value = 'Đang lưu giáo án...';
+    await fetch('/api/lesson-plans', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        level: level.value,
+        grade: grade.value,
+        subject: subject.value,
+        lesson_name: lessonName.value,
+        duration: dur,
+        goal: goal.value,
+        content: content.value,
+        source_url: sourceUrl.value,
+        generated_content: generated.value
+      })
+    });
+
+    flowStatus.value = 'success';
+    flowMessage.value = 'Đã lưu giáo án vào cơ sở dữ liệu.';
+    toast.add({ severity: 'success', summary: 'Thành công', detail: 'Đã lưu giáo án vào cơ sở dữ liệu', life: 4000 });
+  } catch (err) {
+    flowStatus.value = 'error';
+    flowMessage.value = err.message;
+    toast.add({ severity: 'error', summary: 'Lỗi', detail: err.message, life: 5000 });
+  } finally {
+    loading.value = false;
+  }
+};
+</script>

@@ -1,0 +1,50 @@
+import sqlite3 from 'sqlite3';
+import { open } from 'sqlite';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+let db;
+
+export async function initDB() {
+  db = await open({
+    filename: path.join(__dirname, 'eduverse.db'),
+    driver: sqlite3.Database
+  });
+
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS lesson_plans (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      level TEXT,
+      grade TEXT,
+      subject TEXT,
+      lesson_name TEXT,
+      duration TEXT,
+      goal TEXT,
+      content TEXT,
+      source_url TEXT,
+      generated_content TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+  console.log('SQLite database initialized');
+}
+
+export async function saveLessonPlan(data) {
+  const stmt = await db.prepare(`
+    INSERT INTO lesson_plans (level, grade, subject, lesson_name, duration, goal, content, source_url, generated_content)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  const result = await stmt.run(
+    data.level, data.grade, data.subject, data.lesson_name, data.duration,
+    data.goal, data.content, data.source_url, data.generated_content
+  );
+  await stmt.finalize();
+  return result.lastID;
+}
+
+export async function getLessonPlans() {
+  return await db.all('SELECT * FROM lesson_plans ORDER BY created_at DESC');
+}

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EDUVERSE AI – Phiên bản 0.4</title>
+<style>
+:root{--ink:#263451;--muted:#77839a;--line:#e8ebf3;--bg:#f6f7fc;--purple:#7656d6;--purple-soft:#f0ebff;--blue:#4b7be5;--blue-soft:#eaf1ff;--teal:#159b87;--teal-soft:#e7f7f2;--orange:#d88b3c;--orange-soft:#fff3e5;--pink:#d76c91;--pink-soft:#fff0f5;--shadow:0 10px 28px rgba(44,55,94,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit}
+.app{min-height:100vh;display:flex}.sidebar{width:238px;flex-shrink:0;background:#fff;border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 14px;border-bottom:1px solid var(--line)}.brand-mark{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#6f8ef0,#9470e6);display:grid;place-items:center;color:#fff;font-size:23px}.brand-name{font-size:17px;font-weight:850;color:#354778}.brand-sub{font-size:9px;letter-spacing:1.2px;color:#98a2b8;font-weight:700;margin-top:3px}
+.nav-label{font-size:10px;letter-spacing:1.2px;color:#a0a9bb;font-weight:800;padding:0 12px;margin-bottom:-7px}.nav{display:grid;gap:4px}.nav button{border:0;background:transparent;color:#66738c;text-align:left;padding:10px 11px;border-radius:12px;display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:600}.nav button .ico{width:23px;text-align:center;font-size:17px}.nav button:hover{background:#f7f6ff;color:var(--purple)}.nav button.active{background:var(--purple-soft);color:#6545c5;font-size:13.5px;font-weight:800;box-shadow:inset 3px 0 0 var(--purple)}
+.sidebar-note{margin-top:auto;background:#f4f1ff;border-radius:14px;padding:12px;color:#64558e;font-size:10.5px;line-height:1.55}.profile{display:flex;align-items:center;gap:9px;padding:10px 5px 0;border-top:1px solid var(--line)}.avatar{width:34px;height:34px;border-radius:50%;background:#e8edff;color:#536ec1;display:grid;place-items:center;font-weight:800}.profile small{display:block;color:#9aa3b4;font-size:9.5px;margin-top:2px}
+.main{min-width:0;flex:1;padding:20px 26px 55px;max-width:1600px;margin:0 auto}.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:17px}.crumb{font-size:9.5px;color:#9aa4b8;letter-spacing:.8px;font-weight:700;margin-bottom:4px}h1{font-size:22px;margin:0;color:#2d3b60}.select-panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:9px;box-shadow:var(--shadow);margin-bottom:19px;flex-wrap:wrap}.select-intro{font-weight:800;color:#4c5875;margin-right:2px}.select-wrap{display:flex;align-items:center;gap:6px;background:#f7f8fc;border:1px solid #edf0f6;border-radius:10px;padding:7px 9px}.select-wrap label{font-size:9px;color:#8a95aa;font-weight:800}.select-wrap select{border:0;outline:0;background:transparent;color:#354568;font-weight:750;min-width:86px}.context{margin-left:auto;color:#8792a8;font-size:10px}
+.hero{background:linear-gradient(115deg,#e9eaff,#f1eaff 55%,#e8f5ff);border-radius:20px;padding:22px 24px;display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:19px}.hero h2{font-size:21px;margin:0 0 7px;color:#443d78}.hero p{color:#716e91;max-width:570px;line-height:1.6;margin:0 0 13px;font-size:11.5px}.hero-robot{font-size:69px;filter:drop-shadow(0 10px 9px #6b5db533);padding:0 18px}
+.btn{border:0;border-radius:10px;padding:9px 13px;font-weight:750;font-size:11px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}.btn-primary{background:var(--purple);color:#fff;box-shadow:0 6px 14px #7656d633}.btn-outline{background:#fff;border:1px solid var(--line);color:#596781}.btn-soft{background:#f2efff;border:1px solid #e5ddff;color:#644cba}.btn-small{padding:6px 9px;font-size:9.5px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:9px;margin:18px 0 10px}.section-head h2{font-size:14px;margin:0;color:#35415f}.muted{color:var(--muted);font-size:10px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:15px;box-shadow:0 5px 17px rgba(45,55,90,.035)}.action-card{cursor:pointer;min-height:120px;transition:.18s}.action-card:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:#d9d0ff}.action-icon{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:19px;margin-bottom:11px}.action-card h3{font-size:12.5px;margin:0 0 4px}.action-card p{margin:0;color:#8490a5;font-size:10px;line-height:1.5}
+.tint-purple{background:var(--purple-soft);color:var(--purple)}.tint-blue{background:var(--blue-soft);color:var(--blue)}.tint-teal{background:var(--teal-soft);color:var(--teal)}.tint-orange{background:var(--orange-soft);color:var(--orange)}.tint-pink{background:var(--pink-soft);color:var(--pink)}.tint-sky{background:#e8f5fb;color:#2786ad}
+.page-intro{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:13px}.page-intro p{color:#748099;line-height:1.6;margin:5px 0 0;font-size:10.5px}
+.source-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}.source-card{border:1px solid var(--line);background:#fff;border-radius:13px;padding:13px;display:flex;flex-direction:column;gap:6px}.source-card h3{font-size:12px;margin:0;color:#35415f}.source-card p{font-size:10px;line-height:1.55;color:#7c879d;margin:0;flex:1}.tag{display:inline-block;border-radius:20px;padding:4px 7px;font-size:8.5px;font-weight:800;background:#f0edff;color:#7157bd;align-self:flex-start}.source-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}
+.status{border-radius:10px;padding:9px 11px;font-size:10px;line-height:1.55;margin:9px 0}.status.good{background:#eaf7f1;color:#28775f}.status.info{background:#eef4ff;color:#47649e}.status.warn{background:#fff5e8;color:#966528}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}.field label{font-size:10px;color:#64718a;font-weight:750}.field input,.field select,.field textarea{width:100%;background:#fbfcff;border:1px solid #e5e9f1;border-radius:9px;padding:9px 10px;color:#35415f;outline:none}.field textarea{min-height:78px;resize:vertical}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lesson-list{display:grid;gap:7px}.lesson-item{display:flex;align-items:center;gap:8px;border:1px solid #e9edf4;background:#fff;border-radius:10px;padding:9px}.lesson-num{width:27px;height:27px;border-radius:8px;background:#f0ebff;color:#7656d6;display:grid;place-items:center;font-size:10px;font-weight:800;flex-shrink:0}.lesson-item strong{font-size:10px}.lesson-item small{display:block;color:#929cb0;font-size:9px;margin-top:2px}
+.pill{display:inline-block;border-radius:20px;padding:4px 7px;font-size:8.5px;font-weight:750}.pill-green{background:#e7f7ef;color:#168266}.pill-blue{background:#eaf1ff;color:#4773ce}.pill-orange{background:#fff2df;color:#b87827}
+.result{display:none;margin-top:12px;border:1px solid #dcd5fb;background:#faf8ff;border-radius:12px;padding:13px}.result.show{display:block}.result h3{margin:0 0 7px;color:#5d45ac;font-size:12.5px}.result p,.result li{font-size:10.5px;line-height:1.6;color:#56617a}.result pre{white-space:pre-wrap;background:#fff;border:1px solid #ebe8f6;padding:11px;border-radius:9px;font:10px/1.55 "Segoe UI",Arial;color:#4b5873;max-height:340px;overflow:auto}
+.tree{display:grid;gap:7px}.tree-item{border:1px solid #e8ebf3;background:#fff;border-radius:10px;padding:10px 12px}.tree-item b{font-size:11px}.tree-item p{font-size:9.5px;color:#8390a6;margin:3px 0 0;line-height:1.5}
+.saved-list{display:grid;gap:7px}.saved{display:flex;align-items:center;gap:8px;border:1px solid #e8ebf3;border-radius:10px;background:#fff;padding:9px}.saved .info{flex:1;min-width:0}.saved strong{font-size:10.5px;display:block}.saved small{font-size:9px;color:#8a95aa}
+.robot-launch{position:fixed;right:22px;bottom:20px;width:64px;height:64px;border-radius:50%;border:4px solid #fff;background:linear-gradient(145deg,#8b72e8,#587de2);box-shadow:0 9px 25px #5445a044;z-index:30;display:grid;place-items:center;font-size:32px}.robot-label{position:fixed;right:95px;bottom:35px;background:#fff;border:1px solid #e7e4f5;border-radius:10px;padding:8px 10px;box-shadow:var(--shadow);font-size:10px;font-weight:800;color:#6651b1;z-index:29}
+.chat{position:fixed;right:22px;bottom:95px;width:330px;max-width:calc(100vw - 25px);height:420px;max-height:calc(100vh - 120px);background:#fff;border:1px solid #e4e6ef;border-radius:18px;box-shadow:0 18px 55px #29375a33;z-index:40;display:none;overflow:hidden;flex-direction:column}.chat.open{display:flex}.chat-head{background:linear-gradient(120deg,#7255d2,#527bdc);color:#fff;padding:12px;display:flex;align-items:center;gap:9px}.chat-head .bot{width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:21px}.chat-head strong{display:block;font-size:12px}.chat-head small{font-size:9px;color:#e8e5ff}.chat-head button{margin-left:auto;background:transparent;border:0;color:#fff;font-size:20px}.chat-body{padding:11px;overflow:auto;flex:1;background:#fbfbff}.bubble{background:#f0edff;border-radius:12px 12px 12px 4px;padding:9px 10px;font-size:10px;line-height:1.55;color:#574c83;max-width:95%;margin-bottom:8px}.bubble.user{background:#eaf1ff;color:#3d5c9e;margin-left:auto;border-radius:12px 12px 4px 12px}.suggestions{display:flex;flex-wrap:wrap;gap:5px}.suggestions button{border:1px solid #e5e0fa;background:#fff;color:#6856ae;border-radius:20px;padding:5px 8px;font-size:9px}.chat-input{border-top:1px solid #edf0f5;padding:9px;display:flex;gap:6px}.chat-input input{min-width:0;flex:1;border:1px solid #e5e8f0;border-radius:9px;padding:9px;font-size:10px}.chat-input button{border:0;border-radius:9px;background:var(--purple);color:#fff;padding:0 12px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#273653;color:#fff;padding:9px 13px;border-radius:10px;font-size:10.5px;z-index:80;display:none}.toast.show{display:block}.footer{text-align:center;color:#a1a9b9;font-size:9px;margin:23px 0 0}
+@media(max-width:900px){.sidebar{width:205px}.main{padding:16px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.app{display:block}.sidebar{width:100%;padding:10px;gap:8px;border-right:0;border-bottom:1px solid var(--line)}.brand{border:0;padding-bottom:1px}.nav-label,.sidebar-note,.profile{display:none}.nav{display:flex;overflow-x:auto}.nav button{white-space:nowrap;padding:8px 9px}.main{padding:12px}.select-panel{padding:9px;gap:6px}.select-intro{width:100%}.select-wrap{flex:1;min-width:calc(50% - 6px);justify-content:space-between}.select-wrap select{min-width:0;max-width:90px}.context{width:100%;margin:0}.source-grid,.form-grid{grid-template-columns:1fr}.hero{padding:16px}.hero h2{font-size:18px}.hero-robot{font-size:43px;padding:0}.robot-launch{right:12px;bottom:12px;width:57px;height:57px}.robot-label{right:80px;bottom:25px}.chat{right:9px;bottom:78px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><div class="brand-mark">✦</div><div><div class="brand-name">EDUVERSE AI</div><div class="brand-sub">KHÔNG GIAN GIÁO DỤC</div></div></div>
+ <div class="nav-label">KHÔNG GIAN LÀM VIỆC</div>
+ <nav class="nav" id="nav">
+  <button class="active" data-page="home"><span class="ico">⌂</span>Tổng quan</button>
+  <button data-page="catalog"><span class="ico">⌕</span>Tra cứu học liệu</button>
+  <button data-page="curriculum"><span class="ico">▤</span>Bản đồ chương trình</button>
+  <button data-page="lesson"><span class="ico">📖</span>Soạn giáo án</button>
+  <button data-page="practice"><span class="ico">✎</span>Tạo bài tập</button>
+  <button data-page="exam"><span class="ico">▣</span>Tạo đề kiểm tra</button>
+  <button data-page="saved"><span class="ico">▧</span>Nguồn đã lưu</button>
+ </nav>
+ <div class="sidebar-note">✨ <b>Trợ lý luôn đồng hành</b><br>Chọn lớp và môn học. EDUVERSE sẽ chuẩn bị đường dẫn tra cứu phù hợp; bạn không phải tải sách lên lại.</div>
+ <div class="profile"><div class="avatar">GV</div><div><b>Không gian giáo viên</b><small>Phiên bản trải nghiệm 0.4</small></div></div>
+</aside>
+<main class="main">
+ <div class="topbar"><div><div class="crumb">EDUVERSE AI / KHÔNG GIAN GIÁO VIÊN</div><h1 id="pageTitle">Tổng quan</h1></div></div>
+ <section class="select-panel">
+  <div class="select-intro">Tôi đang làm việc với:</div>
+  <div class="select-wrap"><label for="level">CẤP HỌC</label><select id="level"><option value="primary">Tiểu học</option><option value="middle">THCS</option><option value="high">THPT</option></select></div>
+  <div class="select-wrap"><label for="grade">KHỐI LỚP</label><select id="grade"></select></div>
+  <div class="select-wrap"><label for="subject">MÔN HỌC</label><select id="subject"></select></div>
+  <div class="context" id="contextText"></div>
+ </section>
+ <div id="content"></div>
+ <div class="footer">EDUVERSE AI · BẢN TRẢI NGHIỆM 0.4 · TỰ ĐỘNG TÌM NGUỒN CÔNG KHAI, KHÔNG SAO CHÉP TOÀN VĂN SÁCH</div>
+</main>
+</div>
+<button class="robot-launch" id="robotLaunch" aria-label="Mở trợ lý AI">🤖</button><div class="robot-label" id="robotLabel">Hỏi AI · Tôi có thể giúp gì? ✨</div>
+<div class="chat" id="chat">
+ <div class="chat-head"><div class="bot">🤖</div><div><strong>Hỏi AI – Trợ lý giáo dục</strong><small>Hướng dẫn sử dụng EDUVERSE</small></div><button id="chatClose">×</button></div>
+ <div class="chat-body" id="chatBody"><div class="bubble">Xin chào! Ở phiên bản 0.4, bạn chọn lớp và môn học, sau đó vào Tra cứu học liệu để mở nguồn phù hợp. Bản này tự tạo đường dẫn tìm kiếm, chưa tự tải toàn bộ nội dung sách về máy.</div><div class="suggestions"><button data-q="Tìm nguồn sách cho lớp và môn tôi đã chọn">Tìm sách cho tôi</button><button data-q="Tôi nên làm gì tiếp theo?">Tôi nên làm gì tiếp?</button></div></div>
+ <div class="chat-input"><input id="chatInput" placeholder="Nhập câu hỏi..."><button id="chatSend">Gửi</button></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const curriculum={
+ primary:{
+  "Lớp 1":{mandatory:["Tiếng Việt","Toán","Đạo đức","Tự nhiên và Xã hội","Giáo dục thể chất","Âm nhạc","Mĩ thuật","Hoạt động trải nghiệm"],optional:["Ngoại ngữ 1 (tự chọn)","Tiếng dân tộc thiểu số (tự chọn)"]},
+  "Lớp 2":{mandatory:["Tiếng Việt","Toán","Đạo đức","Tự nhiên và Xã hội","Giáo dục thể chất","Âm nhạc","Mĩ thuật","Hoạt động trải nghiệm"],optional:["Ngoại ngữ 1 (tự chọn)","Tiếng dân tộc thiểu số (tự chọn)"]},
+  "Lớp 3":{mandatory:["Tiếng Việt","Toán","Ngoại ngữ 1","Đạo đức","Tự nhiên và Xã hội","Tin học và Công nghệ","Giáo dục thể chất","Âm nhạc","Mĩ thuật","Hoạt động trải nghiệm"],optional:["Tiếng dân tộc thiểu số (tự chọn)"]},
+  "Lớp 4":{mandatory:["Tiếng Việt","Toán","Ngoại ngữ 1","Đạo đức","Khoa học","Lịch sử và Địa lí","Tin học và Công nghệ","Giáo dục thể chất","Âm nhạc","Mĩ thuật","Hoạt động trải nghiệm"],optional:["Tiếng dân tộc thiểu số (tự chọn)"]},
+  "Lớp 5":{mandatory:["Tiếng Việt","Toán","Ngoại ngữ 1","Đạo đức","Khoa học","Lịch sử và Địa lí","Tin học và Công nghệ","Giáo dục thể chất","Âm nhạc","Mĩ thuật","Hoạt động trải nghiệm"],optional:["Tiếng dân tộc thiểu số (tự chọn)"]}
+ },
+ middle:{
+  "Lớp 6":{mandatory:["Ngữ văn","Toán","Ngoại ngữ 1","Giáo dục công dân","Lịch sử và Địa lí","Khoa học tự nhiên","Công nghệ","Tin học","Giáo dục thể chất","Âm nhạc","Mĩ thuật","Hoạt động trải nghiệm, hướng nghiệp","Nội dung giáo dục địa phương"],optional:["Tiếng dân tộc thiểu số (tự chọn)","Ngoại ngữ 2 (tự chọn)"]},
+  "Lớp 7":{mandatory:["Ngữ văn","Toán","Ngoại ngữ 1","Giáo dục công dân","Lịch sử và Địa lí","Khoa học tự nhiên","Công nghệ","Tin học","Giáo dục thể chất","Âm nhạc","Mĩ thuật","Hoạt động trải nghiệm, hướng nghiệp","Nội dung giáo dục địa phương"],optional:["Tiếng dân tộc thiểu số (tự chọn)","Ngoại ngữ 2 (tự chọn)"]},
+  "Lớp 8":{mandatory:["Ngữ văn","Toán","Ngoại ngữ 1","Giáo dục công dân","Lịch sử và Địa lí","Khoa học tự nhiên","Công nghệ","Tin học","Giáo dục thể chất","Âm nhạc","Mĩ thuật","Hoạt động trải nghiệm, hướng nghiệp","Nội dung giáo dục địa phương"],optional:["Tiếng dân tộc thiểu số (tự chọn)","Ngoại ngữ 2 (tự chọn)"]},
+  "Lớp 9":{mandatory:["Ngữ văn","Toán","Ngoại ngữ 1","Giáo dục công dân","Lịch sử và Địa lí","Khoa học tự nhiên","Công nghệ","Tin học","Giáo dục thể chất","Âm nhạc","Mĩ thuật","Hoạt động trải nghiệm, hướng nghiệp","Nội dung giáo dục địa phương"],optional:["Tiếng dân tộc thiểu số (tự chọn)","Ngoại ngữ 2 (tự chọn)"]}
+ },
+ high:{
+  "Lớp 10":{mandatory:["Ngữ văn","Toán","Ngoại ngữ 1","Lịch sử","Giáo dục thể chất","Giáo dục quốc phòng và an ninh","Hoạt động trải nghiệm, hướng nghiệp","Nội dung giáo dục địa phương"],optional:["Địa lí","Giáo dục kinh tế và pháp luật","Vật lí","Hóa học","Sinh học","Công nghệ","Tin học","Âm nhạc","Mĩ thuật","Tiếng dân tộc thiểu số","Ngoại ngữ 2"]},
+  "Lớp 11":{mandatory:["Ngữ văn","Toán","Ngoại ngữ 1","Lịch sử","Giáo dục thể chất","Giáo dục quốc phòng và an ninh","Hoạt động trải nghiệm, hướng nghiệp","Nội dung giáo dục địa phương"],optional:["Địa lí","Giáo dục kinh tế và pháp luật","Vật lí","Hóa học","Sinh học","Công nghệ","Tin học","Âm nhạc","Mĩ thuật","Tiếng dân tộc thiểu số","Ngoại ngữ 2"]},
+  "Lớp 12":{mandatory:["Ngữ văn","Toán","Ngoại ngữ 1","Lịch sử","Giáo dục thể chất","Giáo dục quốc phòng và an ninh","Hoạt động trải nghiệm, hướng nghiệp","Nội dung giáo dục địa phương"],optional:["Địa lí","Giáo dục kinh tế và pháp luật","Vật lí","Hóa học","Sinh học","Công nghệ","Tin học","Âm nhạc","Mĩ thuật","Tiếng dân tộc thiểu số","Ngoại ngữ 2"]}
+ }
+};
+const levelEl=document.getElementById('level'),gradeEl=document.getElementById('grade'),subjectEl=document.getElementById('subject');
+let currentPage='home';
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function context(){return {levelKey:levelEl.value,level:levelEl.options[levelEl.selectedIndex].text,grade:gradeEl.value,subject:subjectEl.value};}
+function updateContext(){document.getElementById('contextText').textContent=`${levelEl.options[levelEl.selectedIndex].text} · ${gradeEl.value} · ${subjectEl.value}`;}
+function fillSelectors(){
+ const oldGrade=gradeEl.value,oldSubject=subjectEl.value,grades=curriculum[levelEl.value];
+ gradeEl.innerHTML=Object.keys(grades).map(x=>`<option>${x}</option>`).join('');
+ if(grades[oldGrade])gradeEl.value=oldGrade;
+ fillSubjects(oldSubject);
+}
+function fillSubjects(oldSubject=''){
+ const item=curriculum[levelEl.value][gradeEl.value];
+ let opts=item.mandatory.map(x=>({v:x,label:x,group:'Môn học/hoạt động bắt buộc'}));
+ if(item.optional.length)opts.push(...item.optional.map(x=>({v:x,label:x,group:'Môn học tự chọn'})));
+ subjectEl.innerHTML=opts.map(o=>`<option value="${esc(o.v)}">${esc(o.label)}</option>`).join('');
+ if(opts.some(x=>x.v===oldSubject))subjectEl.value=oldSubject;
+ updateContext();
+}
+levelEl.addEventListener('change',()=>{fillSelectors();render();});
+gradeEl.addEventListener('change',()=>{fillSubjects();render();});
+subjectEl.addEventListener('change',()=>{updateContext();render();});
+function gradeNumber(){return gradeEl.value.match(/\d+/)?.[0]||'1';}
+function sourceUrls(){
+ const c=context(),query=`"Kết nối tri thức với cuộc sống" "${c.subject}" "${c.grade}" sách giáo khoa sách giáo viên`;
+ const broadQuery=`"${c.subject}" "${c.grade}" sách giáo khoa sách giáo viên`;
+ const taphuanGrade=`https://taphuan.nxbgd.vn/tap-huan?grade=${gradeNumber()}`;
+ const taphuanSearch='https://www.google.com/search?q='+encodeURIComponent('site:taphuan.nxbgd.vn/tap-huan '+query);
+ const taphuanBroad='https://www.google.com/search?q='+encodeURIComponent('site:taphuan.nxbgd.vn/tap-huan '+broadQuery);
+ const olmSearch='https://www.google.com/search?q='+encodeURIComponent('site:olm.vn/thu-vien-so '+query);
+ const programSearch='https://www.google.com/search?q='+encodeURIComponent('site:moet.gov.vn "Chương trình môn '+c.subject+'"');
+ return {taphuanGrade,taphuanSearch,taphuanBroad,olmSearch,programSearch,programPdf:'https://moet.gov.vn/content/vanban/Lists/VBPQ/Attachments/1483/vbhn-chuong-trinh-tong-the.pdf',olm:'https://olm.vn/thu-vien-so/sach-giao-khoa',voer:'https://voer.edu.vn/'};
+}
+function savedSources(){try{return JSON.parse(localStorage.getItem('eduverse04saved')||'[]')}catch(e){return [];}}
+function saveSources(a){localStorage.setItem('eduverse04saved',JSON.stringify(a));}
+function saveCurrentSource(type,url,title){
+ const c=context(),arr=savedSources();
+ if(arr.some(x=>x.url===url&&x.grade===c.grade&&x.subject===c.subject)){toast('Nguồn này đã được lưu.');return;}
+ arr.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),type,url,title,level:c.level,grade:c.grade,subject:c.subject,created:new Date().toLocaleDateString('vi-VN')});
+ saveSources(arr);toast('Đã lưu đường dẫn nguồn trong trình duyệt này.');
+}
+function sourceCard(tag,title,desc,url,button='Mở nguồn'){
+ return `<div class="source-card"><span class="tag">${tag}</span><h3>${title}</h3><p>${desc}</p><div class="source-actions"><a class="btn btn-outline btn-small" href="${url}" target="_blank" rel="noopener">${button} ↗</a><button class="btn btn-soft btn-small" onclick="saveCurrentSource('${esc(tag)}','${esc(url)}','${esc(title)}')">Lưu nguồn</button></div></div>`;
+}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
+function go(p){currentPage=p;render();}
+function render(){
+ document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===currentPage));
+ const names={home:'Tổng quan',catalog:'Tra cứu học liệu',curriculum:'Bản đồ chương trình',lesson:'Soạn giáo án',practice:'Tạo bài tập',exam:'Tạo đề kiểm tra',saved:'Nguồn đã lưu'};
+ document.getElementById('pageTitle').textContent=names[currentPage]||'EDUVERSE AI';
+ const f={home:homePage,catalog:catalogPage,curriculum:curriculumPage,lesson:lessonPage,practice:practicePage,exam:examPage,saved:savedPage};
+ document.getElementById('content').innerHTML=f[currentPage]();
+}
+document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
+
+function homePage(){const c=context();return `
+<section class="hero"><div><span class="pill pill-blue">PHIÊN BẢN 0.4 · TỰ ĐỘNG TÌM NGUỒN</span><h2>Chào mừng bạn đến với EDUVERSE AI!</h2><p>Chọn lớp và môn học ở thanh phía trên. EDUVERSE sẽ tạo sẵn đường dẫn tra cứu phù hợp từ chương trình chính thức, nhà xuất bản và thư viện số.</p><button class="btn btn-primary" onclick="go('catalog')">Tìm học liệu cho lựa chọn này →</button></div><div class="hero-robot">🤖</div></section>
+<div class="section-head"><h2>Bạn muốn làm gì hôm nay?</h2><span class="muted">Chọn một chức năng</span></div>
+<div class="grid">
+ <div class="card action-card" onclick="go('catalog')"><div class="action-icon tint-sky">🔎</div><h3>Tra cứu học liệu</h3><p>Tạo liên kết tìm sách và bài học theo lớp, môn.</p></div>
+ <div class="card action-card" onclick="go('curriculum')"><div class="action-icon tint-blue">🗺️</div><h3>Bản đồ chương trình</h3><p>Xem môn học, mạch nội dung và yêu cầu cần đạt.</p></div>
+ <div class="card action-card" onclick="go('lesson')"><div class="action-icon tint-purple">📖</div><h3>Soạn giáo án</h3><p>Lập khung bài dạy gắn với nguồn và mục tiêu.</p></div>
+ <div class="card action-card" onclick="go('practice')"><div class="action-icon tint-orange">✏️</div><h3>Tạo bài tập</h3><p>Thiết kế theo mạch kiến thức và đặc trưng môn học.</p></div>
+ <div class="card action-card" onclick="go('exam')"><div class="action-icon tint-teal">📝</div><h3>Tạo đề kiểm tra</h3><p>Chọn căn cứ, phạm vi, ma trận và hướng dẫn chấm.</p></div>
+ <div class="card action-card" onclick="go('saved')"><div class="action-icon tint-pink">🔖</div><h3>Nguồn đã lưu</h3><p>Quản lý đường dẫn nguồn đã đánh dấu trên máy.</p></div>
+</div>
+<div class="status info">Bản 0.4 không yêu cầu giáo viên tải sách lên. Hệ thống tự tạo truy vấn nguồn theo lựa chọn; nội dung sách vẫn được mở tại nền tảng gốc nếu chưa có quyền tích hợp toàn văn.</div>
+`;}
+function catalogPage(){
+ const c=context(),u=sourceUrls();
+ const levelGroup=curriculum[c.levelKey][c.grade];
+ return `<div class="page-intro"><b>Tra cứu học liệu tự động theo lựa chọn</b><p>Hiện tại: <b>${esc(c.level)} · ${esc(c.grade)} · ${esc(c.subject)}</b>. Các đường dẫn được tạo tự động; bạn không phải nhập lại lớp/môn hay tải sách lên.</p></div>
+ <div class="status good">✓ Đã nhận diện danh mục môn học theo Chương trình giáo dục phổ thông. Danh sách môn bắt buộc và tự chọn được phân biệt theo cấp/lớp.</div>
+ <div class="source-grid">
+ ${sourceCard('NHÀ XUẤT BẢN GIÁO DỤC VIỆT NAM','Tập huấn – lọc theo khối lớp','Mở danh mục sách và tài liệu theo lớp '+c.grade+'. Trên trang nguồn, chọn môn '+c.subject+' để xem sách, SGV và tài liệu đi kèm.',u.taphuanGrade,'Mở danh mục lớp')}
+ ${sourceCard('ƯU TIÊN BỘ SÁCH DÙNG CHUNG','Tìm bộ Kết nối tri thức với cuộc sống','Truy vấn đã gắn sẵn tên bộ sách, môn '+c.subject+' và '+c.grade+'.',u.taphuanSearch,'Tìm bộ sách ưu tiên')}
+ ${sourceCard('TÌM KIẾM BỔ SUNG','Tìm mọi tài liệu cùng môn/lớp','Dùng khi truy vấn bộ sách ưu tiên chưa trả về kết quả phù hợp.',u.taphuanBroad,'Tìm bổ sung')}
+ ${sourceCard('THƯ VIỆN SỐ OLM','Tìm sách trên OLM','Tìm kiếm theo đúng môn và lớp trong thư viện sách giáo khoa OLM.',u.olmSearch,'Tìm trên OLM')}
+ ${sourceCard('BỘ GIÁO DỤC VÀ ĐÀO TẠO','Chương trình và yêu cầu cần đạt','Mở chương trình tổng thể; hoặc tìm riêng chương trình môn '+c.subject+'.',u.programPdf,'Mở chương trình')}
+ ${sourceCard('TÌM CHƯƠNG TRÌNH MÔN HỌC','Tra cứu văn bản môn '+c.subject,'Tìm văn bản chương trình môn học và yêu cầu cần đạt từ miền chính thức của Bộ GDĐT.',u.programSearch,'Tìm văn bản môn học')}
+ ${sourceCard('HỌC LIỆU MỞ','VOER – Tài nguyên giáo dục mở','Nguồn bổ trợ. Cần kiểm tra giấy phép của từng tài liệu trước khi tái sử dụng; không mặc định nội dung phù hợp chương trình phổ thông.',u.voer,'Mở kho học liệu mở')}
+ </div>
+ <div class="card"><div class="section-head" style="margin-top:0"><h2>Thông tin chương trình cho lựa chọn này</h2><span class="pill pill-blue">${levelGroup.optional.length?'Có môn tự chọn':'Danh mục môn học'}</span></div>
+ <p class="muted"><b>Môn học/hoạt động bắt buộc:</b> ${levelGroup.mandatory.map(esc).join(' · ')}</p>
+ ${levelGroup.optional.length?`<p class="muted"><b>Môn học tự chọn:</b> ${levelGroup.optional.map(esc).join(' · ')}</p>`:''}
+ <div class="source-actions"><a class="btn btn-outline btn-small" href="${u.programPdf}" target="_blank" rel="noopener">Mở văn bản chương trình chính thức ↗</a><button class="btn btn-primary btn-small" onclick="saveCurrentSource('Chương trình Bộ GDĐT','${u.programPdf}','Chương trình giáo dục phổ thông')">Lưu căn cứ chương trình</button></div>
+ </div>
+ <div class="status warn">Giới hạn minh bạch: Bản 0.4 tự tạo đường dẫn tra cứu và mở nguồn. Nó chưa tự tải toàn văn SGK/SGV vào EDUVERSE. Trang Tập huấn công bố tài liệu miễn phí cho mục đích giảng dạy, học tập, không sử dụng cho mục đích kinh doanh; quyền sao chép, lưu trữ và xử lý toàn văn cần được xem xét riêng.</div>`;
+}
+function curriculumPage(){
+ const c=context(),group=curriculum[c.levelKey][c.grade],u=sourceUrls();
+ const subjects=group.mandatory.map(x=>`<div class="tree-item"><b>${esc(x)}</b><p>Môn học/hoạt động bắt buộc theo chương trình tổng thể ở ${esc(c.grade)}.</p></div>`).join('');
+ const optional=group.optional.map(x=>`<div class="tree-item"><b>${esc(x)}</b><p>Nhóm môn học tự chọn; việc học phụ thuộc lựa chọn và điều kiện triển khai.</p></div>`).join('');
+ return `<div class="page-intro"><b>Bản đồ chương trình theo cấp và lớp</b><p>Đây là danh mục môn học ở cấp độ chương trình tổng thể. Để biết nội dung, yêu cầu cần đạt chi tiết của từng môn, mở chương trình môn học tương ứng.</p></div>
+ <div class="status info">Đang xem: ${esc(c.level)} · ${esc(c.grade)}. Danh mục được tổ chức theo Chương trình giáo dục phổ thông tổng thể của Bộ GDĐT.</div>
+ <div class="card"><div class="section-head" style="margin-top:0"><h2>Môn học và hoạt động bắt buộc</h2></div><div class="tree">${subjects}</div>
+ ${optional?`<div class="section-head"><h2>Môn học tự chọn</h2></div><div class="tree">${optional}</div>`:''}
+ <div class="source-actions" style="margin-top:12px"><a class="btn btn-primary btn-small" href="${u.programPdf}" target="_blank" rel="noopener">Đọc chương trình tổng thể ↗</a><a class="btn btn-outline btn-small" href="${u.programSearch}" target="_blank" rel="noopener">Tìm chương trình môn ${esc(c.subject)} ↗</a></div></div>
+ <div class="status warn">Lưu ý với THPT: các môn lựa chọn và chuyên đề học tập phụ thuộc tổ hợp môn của người học; EDUVERSE không được hiểu mọi học sinh đều học tất cả các môn lựa chọn.</div>`;
+}
+function lessonPage(){
+ const c=context(),u=sourceUrls();
+ return `<div class="page-intro"><b>Soạn giáo án có căn cứ nguồn</b><p>Chọn lớp và môn ở thanh trên. Mở SGK/SGV từ nguồn công khai, xác định bài học và yêu cầu cần đạt, sau đó lập khung giáo án.</p></div>
+ <div class="source-grid">
+ ${sourceCard('NGUỒN SGK/SGV','Tìm sách giáo viên và sách học sinh','Tìm sách đúng '+c.subject+' – '+c.grade+' trên Tập huấn.',u.taphuanSearch,'Tìm SGK/SGV')}
+ ${sourceCard('CĂN CỨ CHƯƠNG TRÌNH','Yêu cầu cần đạt môn '+c.subject,'Mở chương trình tổng thể và tìm chương trình môn học tương ứng.',u.programSearch,'Tìm yêu cầu cần đạt')}
+ </div>
+ <div class="card">
+ <div class="form-grid">
+  <div class="field"><label>Tên bài học</label><input id="lessonName" placeholder="Nhập đúng tên bài theo sách"></div>
+  <div class="field"><label>Thời lượng</label><select id="lessonTime"><option>1 tiết</option><option>2 tiết</option><option>3 tiết</option><option>4 tiết</option></select></div>
+ </div>
+ <div class="field"><label>Yêu cầu cần đạt</label><textarea id="lessonGoal" placeholder="Ghi yêu cầu cần đạt đã đối chiếu với chương trình/sách giáo viên..."></textarea></div>
+ <div class="field"><label>Nội dung trọng tâm / ghi chú từ nguồn</label><textarea id="lessonContent" placeholder="Ghi ý chính, hoạt động, ví dụ hoặc số trang mà giáo viên đã xem ở nguồn..."></textarea></div>
+ <button class="btn btn-primary" onclick="makeLesson()">Tạo khung giáo án</button><div id="lessonResult" class="result"></div>
+ </div>
+ <div class="status info">Bản 0.4 không yêu cầu tải sách lên. Tuy nhiên, do chưa có API hoặc quyền khai thác toàn văn, giáo viên cần mở nguồn để xác nhận nội dung bài. EDUVERSE hiện tạo khung giáo án từ thông tin đã chọn/nhập, chưa tự đọc nội dung trang bên ngoài.</div>`;
+}
+function practicePage(){
+ const c=context(),u=sourceUrls();
+ return `<div class="page-intro"><b>Thiết kế bài tập theo mạch kiến thức</b><p>Bài tập cần bám yêu cầu cần đạt, nội dung đã học và đặc trưng môn học. Hệ thống đề xuất khung chuyên môn theo môn đang chọn.</p></div>
+ <div class="source-grid">${sourceCard('NGUỒN BÀI HỌC','Tìm nội dung sách và tài liệu giáo viên','Mở nguồn theo '+c.subject+' – '+c.grade+'.',u.taphuanSearch,'Tìm nguồn')}</div>
+ <div class="card">
+ <div class="form-grid">
+  <div class="field"><label>Phạm vi</label><select id="pScope"><option>Một bài học</option><option>Một tuần học</option><option>Một chủ đề / chủ điểm / chương</option><option>Giữa học kỳ</option><option>Cuối học kỳ</option><option>Ôn tập cả năm</option></select></div>
+  <div class="field"><label>Mục tiêu</label><select id="pGoal"><option>Củng cố kiến thức</option><option>Luyện tập kỹ năng</option><option>Phát triển năng lực</option><option>Ôn tập tổng hợp</option><option>Phân hóa người học</option></select></div>
+  <div class="field"><label>Hình thức</label><select id="pFormat"><option>Kết hợp nhiều dạng</option><option>Trắc nghiệm</option><option>Đúng – sai</option><option>Ghép nối</option><option>Trả lời ngắn</option><option>Tự luận / thực hành</option><option>Tình huống thực tế</option></select></div>
+  <div class="field"><label>Mức độ</label><select id="pLevel"><option>Kết hợp cơ bản đến vận dụng</option><option>Cơ bản</option><option>Thông hiểu</option><option>Vận dụng</option><option>Nâng cao</option></select></div>
+ </div>
+ <div class="field"><label>Chủ đề / bài học</label><input id="pTopic" placeholder="Tên bài hoặc chủ đề"></div>
+ <div class="field"><label>Yêu cầu cần đạt / mạch kiến thức</label><textarea id="pOutcome" placeholder="Ghi điều học sinh cần biết, hiểu hoặc làm được..."></textarea></div>
+ <div class="field"><label>Ngữ liệu / dữ kiện mới mong muốn</label><textarea id="pContext" placeholder="Văn bản, bản đồ, bảng số liệu, tư liệu lịch sử, tình huống khoa học..."></textarea></div>
+ <button class="btn btn-primary" onclick="makePractice()">Tạo khung thiết kế bài tập</button><div id="practiceResult" class="result"></div>
+ </div>`;
+}
+function examPage(){
+ const c=context(),isPrimary=c.levelKey==='primary';
+ const legal=isPrimary?'Thông tư 27/2020/TT-BGDĐT; Thông tư 89/2026/TT-BGDĐT; Công văn 8677/BGDĐT-GDPT.':'Thông tư 22/2021/TT-BGDĐT; Thông tư 89/2026/TT-BGDĐT; Công văn 7991/BGDĐT-GDTrH; Công văn 8677/BGDĐT-GDPT.';
+ return `<div class="page-intro"><b>Tạo đề kiểm tra theo căn cứ áp dụng</b><p>Hệ thống hiển thị bộ văn bản theo cấp học. Giáo viên cần đối chiếu văn bản gốc, hiệu lực, phạm vi và hướng dẫn địa phương trước khi sử dụng.</p></div>
+ <div class="status info"><b>Căn cứ theo lựa chọn hiện tại:</b> ${esc(legal)}</div>
+ <div class="card">
+ <div class="form-grid">
+  <div class="field"><label>Mục đích</label><select id="eType"><option>Kiểm tra thường xuyên</option><option>Giữa học kỳ</option><option>Cuối học kỳ</option><option>Ôn tập / luyện tập</option></select></div>
+  <div class="field"><label>Thời gian</label><select id="eTime"><option>15 phút</option><option>35 phút</option><option>45 phút</option><option>60 phút</option><option>90 phút</option></select></div>
+ </div>
+ <div class="field"><label>Phạm vi kiến thức đã học</label><textarea id="eScope" placeholder="Liệt kê bài/chủ đề/tuần học sẽ kiểm tra..."></textarea></div>
+ <div class="field"><label>Ma trận / cấu trúc đề</label><textarea id="eMatrix" placeholder="Số câu, dạng câu, mức độ, điểm số, yêu cầu cần đạt..."></textarea></div>
+ <button class="btn btn-primary" onclick="makeExam()">Tạo khung đề kiểm tra</button><div id="examResult" class="result"></div>
+ </div>`;
+}
+function savedPage(){
+ const arr=savedSources();
+ return `<div class="page-intro"><b>Nguồn học liệu đã lưu</b><p>Đường dẫn được lưu trong trình duyệt trên laptop này. Không đồng bộ sang máy khác.</p></div>
+ ${arr.length?`<div class="card"><div class="saved-list">${arr.map(x=>`<div class="saved"><div>🔖</div><div class="info"><strong>${esc(x.title)}</strong><small>${esc(x.level)} · ${esc(x.grade)} · ${esc(x.subject)} · ${esc(x.created)}</small></div><a class="btn btn-outline btn-small" href="${esc(x.url)}" target="_blank" rel="noopener">Mở ↗</a><button class="btn btn-outline btn-small" onclick="removeSaved('${x.id}')">Xóa</button></div>`).join('')}</div><div class="source-actions" style="margin-top:12px"><button class="btn btn-outline btn-small" onclick="exportSaved()">Xuất danh mục JSON</button></div></div>`:'<div class="empty">Bạn chưa lưu nguồn nào. Hãy vào Tra cứu học liệu và bấm “Lưu nguồn”.</div>'}`;
+}
+function makeLesson(){
+ const name=document.getElementById('lessonName').value.trim(),goal=document.getElementById('lessonGoal').value.trim(),content=document.getElementById('lessonContent').value.trim(),time=document.getElementById('lessonTime').value,c=context();
+ const box=document.getElementById('lessonResult');box.classList.add('show');
+ if(!name||!goal||!content){box.innerHTML='<p>Hãy nhập tên bài, yêu cầu cần đạt và nội dung trọng tâm đã đối chiếu với nguồn. Bản 0.4 chưa tự đọc toàn văn sách từ nền tảng ngoài.</p>';return;}
+ const out=`KHUNG GIÁO ÁN – EDUVERSE AI 0.4\n${c.level} – ${c.grade} – ${c.subject}\nTên bài: ${name}\nThời lượng: ${time}\n\nYÊU CẦU CẦN ĐẠT\n${goal}\n\nNỘI DUNG TRỌNG TÂM TỪ NGUỒN\n${content}\n\nTIẾN TRÌNH GỢI Ý\n1. Khởi động: tạo tình huống gắn với mục tiêu bài học.\n2. Khám phá/hình thành kiến thức: tổ chức hoạt động khai thác học liệu và tìm bằng chứng.\n3. Luyện tập: giao nhiệm vụ bám sát yêu cầu cần đạt.\n4. Vận dụng: áp dụng kiến thức vào tình huống mới phù hợp trình độ.\n5. Đánh giá: thu thập sản phẩm học tập, đối chiếu tiêu chí và phản hồi.\n\nLưu ý: Đây là khung dự thảo. Giáo viên cần kiểm tra tính chính xác và sự phù hợp với chương trình, SGK, SGV trước khi sử dụng.`;
+ box.innerHTML=`<h3>Khung giáo án đã tạo</h3><pre>${esc(out)}</pre><button class="btn btn-primary" onclick="downloadText('Khung_giao_an_EDUVERSE.txt',document.querySelector('#lessonResult pre').innerText)">Tải khung giáo án</button>`;
+}
+function subjectSkill(){
+ const s=subjectEl.value;
+ if(['Tiếng Việt','Ngữ văn'].includes(s))return ['Đọc hiểu và lấy bằng chứng từ ngữ liệu','Phân tích ngôn ngữ và đặc trưng thể loại','Giải thích, suy luận và phản hồi','Viết hoặc trình bày sản phẩm giao tiếp'];
+ if(s==='Toán')return ['Nhận biết khái niệm và quy tắc','Thực hiện và giải thích quy trình','Phát hiện, sửa lỗi lập luận','Mô hình hóa và giải quyết vấn đề'];
+ if(['Khoa học','Khoa học tự nhiên'].includes(s))return ['Quan sát hiện tượng','Đặt câu hỏi và giả thuyết','Đọc dữ liệu/thí nghiệm','Giải thích bằng chứng khoa học'];
+ if(['Lịch sử','Lịch sử và Địa lí'].includes(s))return ['Xác định bối cảnh và trình tự thời gian','Khai thác tư liệu lịch sử','Phân tích nguyên nhân, kết quả, ý nghĩa','Nhận xét có căn cứ'];
+ if(s==='Địa lí')return ['Đọc bản đồ và xác định vị trí','Phân tích biểu đồ/bảng số liệu','Giải thích đặc điểm phân bố','Vận dụng vào tình huống môi trường – đời sống'];
+ if(['Ngoại ngữ 1','Tiếng Anh'].includes(s))return ['Nghe/đọc hiểu','Vận dụng từ vựng và cấu trúc','Giao tiếp theo tình huống','Viết sản phẩm theo trình độ'];
+ return ['Nhận biết kiến thức trọng tâm','Giải thích và phân tích','Thực hành theo quy trình','Vận dụng vào tình huống mới'];
+}
+function makePractice(){
+ const c=context(),scope=document.getElementById('pScope').value,goal=document.getElementById('pGoal').value,format=document.getElementById('pFormat').value,level=document.getElementById('pLevel').value,topic=document.getElementById('pTopic').value.trim(),outcome=document.getElementById('pOutcome').value.trim(),contextNew=document.getElementById('pContext').value.trim();
+ const skills=subjectSkill(),box=document.getElementById('practiceResult');box.classList.add('show');
+ if(!topic||!outcome){box.innerHTML='<p>Hãy nhập chủ đề/bài học và yêu cầu cần đạt để tránh tạo bài tập rời rạc.</p>';return;}
+ const out=`KHUNG THIẾT KẾ BÀI TẬP\n${c.level} – ${c.grade} – ${c.subject}\nPhạm vi: ${scope}\nMục tiêu: ${goal}\nHình thức: ${format}\nMức độ: ${level}\nChủ đề/bài học: ${topic}\nYêu cầu cần đạt: ${outcome}\nNgữ liệu/tình huống mới: ${contextNew||'[Giáo viên bổ sung]'}\n\nCÁC KHÍA CẠNH CHUYÊN MÔN CẦN PHÂN BỔ\n${skills.map((x,i)=>`${i+1}. ${x}`).join('\n')}\n\nKIỂM ĐỊNH\n- Gắn từng câu với yêu cầu cần đạt.\n- Không vượt phạm vi đã học nếu không ghi rõ là mở rộng.\n- Dùng ngữ liệu/dữ kiện mới phù hợp lứa tuổi và môn học.\n- Kiểm tra tính chính xác, đáp án, độ khó và trùng lặp.\n- Bảo đảm cân đối toàn bộ mạch kiến thức đã chọn.\n\nLưu ý: Đây là khung thiết kế, chưa phải câu hỏi do mô hình AI sinh tự động.`;
+ box.innerHTML=`<h3>Khung bài tập đã tạo</h3><pre>${esc(out)}</pre><button class="btn btn-primary" onclick="downloadText('Khung_bai_tap_EDUVERSE.txt',document.querySelector('#practiceResult pre').innerText)">Tải khung bài tập</button>`;
+}
+function makeExam(){
+ const scope=document.getElementById('eScope').value.trim(),matrix=document.getElementById('eMatrix').value.trim(),c=context(),box=document.getElementById('examResult');box.classList.add('show');
+ if(!scope||!matrix){box.innerHTML='<p>Hãy nhập phạm vi đã học và ma trận/cấu trúc đề trước.</p>';return;}
+ const out=`KHUNG ĐỀ KIỂM TRA\n${c.level} – ${c.grade} – ${c.subject}\nMục đích: ${document.getElementById('eType').value}\nThời gian: ${document.getElementById('eTime').value}\nPhạm vi: ${scope}\nMa trận/cấu trúc: ${matrix}\n\nKIỂM TRA TRƯỚC KHI DUYỆT\n- Đối chiếu văn bản áp dụng và hướng dẫn của cơ quan quản lý.\n- Mỗi câu gắn với yêu cầu cần đạt.\n- Số câu, dạng câu, điểm số khớp ma trận.\n- Đề không vượt nội dung đã học nếu không ghi rõ.\n- Đáp án và hướng dẫn chấm phải được kiểm tra.\n- Giáo viên duyệt trước khi giao cho người học.\n\nLưu ý: Đây là khung đối chiếu, chưa phải đề chính thức.`;
+ box.innerHTML=`<h3>Khung đề kiểm tra đã tạo</h3><pre>${esc(out)}</pre><button class="btn btn-primary" onclick="downloadText('Khung_de_EDUVERSE.txt',document.querySelector('#examResult pre').innerText)">Tải khung đề</button>`;
+}
+function removeSaved(id){saveSources(savedSources().filter(x=>x.id!==id));render();}
+function exportSaved(){downloadText('EDUVERSE_nguon_da_luu.json',JSON.stringify(savedSources(),null,2),'application/json');}
+function downloadText(name,text,type='text/plain'){const blob=new Blob([text],{type:type+';charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);}
+
+const chat=document.getElementById('chat');document.getElementById('robotLaunch').onclick=()=>chat.classList.toggle('open');document.getElementById('robotLabel').onclick=()=>chat.classList.add('open');document.getElementById('chatClose').onclick=()=>chat.classList.remove('open');
+function bubble(t,u=false){const b=document.createElement('div');b.className='bubble'+(u?' user':'');b.textContent=t;document.getElementById('chatBody').appendChild(b);document.getElementById('chatBody').scrollTop=99999;}
+function reply(q){const s=q.toLowerCase();if(s.includes('nguồn')||s.includes('sách'))return 'Bạn vào Tra cứu học liệu. EDUVERSE đã tạo sẵn đường dẫn theo lớp và môn đến Tập huấn, OLM và chương trình Bộ GDĐT. Bạn không phải tải sách lên. Tuy nhiên, bản này mở nguồn ngoài, chưa tự đọc toàn văn sách.';if(s.includes('giáo án'))return 'Vào Soạn giáo án. Mở nguồn SGK/SGV từ các liên kết, kiểm tra bài và yêu cầu cần đạt, rồi nhập thông tin để tạo khung giáo án. Bản 0.4 chưa tự lấy toàn văn sách.';if(s.includes('tiếp theo')||s.includes('bắt đầu'))return `Bạn đang chọn ${context().level} · ${context().grade} · ${context().subject}. Hãy mở Tra cứu học liệu và chọn liên kết Tập huấn đã lọc theo khối lớp.`;if(s.includes('bài tập'))return 'Vào Tạo bài tập, chọn phạm vi, mục tiêu, dạng bài và nhập yêu cầu cần đạt. Hệ thống đưa ra khung chuyên môn phù hợp với môn học đã chọn.';return 'Mình có thể hướng dẫn bạn tra cứu nguồn, xem chương trình, soạn giáo án, tạo bài tập hoặc tạo đề. Bạn muốn làm việc nào?';}
+function sendChat(){const i=document.getElementById('chatInput'),q=i.value.trim();if(!q)return;bubble(q,true);i.value='';setTimeout(()=>bubble(reply(q)),150);}
+document.getElementById('chatSend').onclick=sendChat;document.getElementById('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat();});document.querySelectorAll('.suggestions button').forEach(b=>b.onclick=()=>{document.getElementById('chatInput').value=b.dataset.q;sendChat();});
+fillSelectors();render();
+</script>
+</body>
+</html>

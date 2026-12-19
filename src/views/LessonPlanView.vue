@@ -1,6 +1,35 @@
 <template>
   <div class="ev-stack">
-    <StatusBox status="info" message="Dán URL sách giáo khoa (ví dụ trang OLM có #page=7), nhập tên bài và yêu cầu cần đạt. Hệ thống sẽ đọc nội dung nguồn rồi tạo khung giáo án và lưu vào SQLite." visible />
+    <StatusBox status="info" :message="subView === 'list'
+      ? 'Danh sách giáo án đã lưu. Chọn một giáo án để quay lại trang soạn và cập nhật/xóa.'
+      : 'Dán URL sách giáo khoa (ví dụ trang OLM có #page=7), nhập tên bài và yêu cầu cần đạt. Hệ thống sẽ đọc nội dung nguồn rồi tạo khung giáo án và lưu vào SQLite.'" visible />
+
+    <div v-if="subView === 'list'" class="ev-card">
+      <div class="ev-card-head">
+        <i class="pi pi-list"></i>
+        <span class="ev-card-head__title">Giáo án đã lưu</span>
+        <div class="ev-row ev-row--tight" style="margin-left: auto;">
+          <Button label="Quay lại soạn giáo án" icon="pi pi-arrow-left" text size="small" @click="backToEditor" />
+        </div>
+      </div>
+      <StatusBox v-if="listMessage" :status="listStatus" :message="listMessage" :visible="!!listMessage" />
+      <div v-if="loadingList" class="ev-url-hint"><i class="pi pi-spin pi-spinner"></i> Đang tải danh sách...</div>
+      <div v-else-if="!plans.length" class="ev-url-hint"><i class="pi pi-info-circle"></i> Chưa có giáo án nào được lưu.</div>
+      <div v-else class="ev-plan-list">
+        <div v-for="p in plans" :key="p.id" class="ev-plan-item">
+          <div class="ev-plan-item__main">
+            <div class="ev-plan-item__title">{{ p.lesson_name }}</div>
+            <div class="ev-plan-item__meta">{{ p.level }} · {{ p.grade }} · {{ p.subject }} · {{ p.duration }} · {{ p.created_at }}</div>
+          </div>
+          <div class="ev-row ev-row--tight">
+            <Button label="Mở để sửa" icon="pi pi-pencil" size="small" @click="openPlan(p)" />
+            <Button label="Xóa" icon="pi pi-trash" severity="danger" outlined size="small" @click="removePlan(p)" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <template v-else>
     <SelectPanel ref="selectPanel" />
 
     <SourceCard v-model:source-urls="sourceUrls" />
@@ -31,7 +60,8 @@
     </div>
 
     <div class="ev-row">
-      <Button label="Tạo khung giáo án" icon="pi pi-magic" :loading="loading" @click="generateLesson" />
+      <Button :label="editingId ? 'Cập nhật giáo án' : 'Tạo khung giáo án'" icon="pi pi-magic" :loading="loading" @click="generateLesson" />
+      <Button v-if="editingId" label="Hủy chỉnh sửa" icon="pi pi-times" severity="secondary" text @click="cancelEdit" />
       <Button
         label="Rescan OCR"
         icon="pi pi-refresh"
@@ -41,15 +71,24 @@
         :disabled="loading || !sourceUrls.length"
         @click="rescanOcr"
       />
+      <Button
+        :label="`Giáo án đã lưu (${plans.length})`"
+        icon="pi pi-list"
+        severity="secondary"
+        outlined
+        @click="showList"
+      />
       <StatusBox :status="flowStatus" :message="flowMessage" :visible="!!flowMessage" />
     </div>
 
     <ResultBox :content="generated" />
+    </template>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { useToast } from 'primevue/usetoast';
 import SelectPanel from '../components/layout/SelectPanel.vue';
 import SourceCard from '../components/ui/SourceCard.vue';
@@ -61,17 +100,121 @@ const toast = useToast();
 const { level, grade, subject, levelLabel } = useCurriculum();
 
 const selectPanel = ref(null);
-const lessonName = ref('Ôn tập các số đến 1000');
+const lessonName = ref('');
 const duration = ref('1 tiết');
-const goal = ref('Nhận biết được các số nhỏ hơn 1000');
-const content = ref('Biết được số nào lớn hơn số nào nhỏ hơn, số liền sau/liền trước');
-const sourceUrls = ref(['https://cdn3.olm.vn/upload/thuvienso/sgk/2026/0514/4491468835-page-6-1778750018613.png']);
+const goal = ref('');
+const content = ref('');
+const sourceUrls = ref([]);
 const generated = ref('');
 const loading = ref(false);
 const flowStatus = ref('info');
 const flowMessage = ref('');
 const forceRescan = ref(false);
 const rescanning = ref(false);
+
+// Sub-view: đồng bộ với route (/lesson, /lesson/saved, /lesson/:id/edit)
+const subView = ref('editor'); // 'editor' | 'list'
+const route = useRoute();
+const router = useRouter();
+const plans = ref([]);
+const loadingList = ref(false);
+const listStatus = ref('info');
+const listMessage = ref('');
+const editingId = ref(null);
+
+const loadPlanById = async (id) => {
+  if (!id) return;
+  try {
+    const res = await fetch(`/api/lesson-plans/${id}`);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Không tìm thấy giáo án.');
+    editingId.value = data.id;
+    fillPlan(data);
+    flowStatus.value = 'info';
+    flowMessage.value = `Đang chỉnh sửa giáo án #${data.id}. Nhớ bấm "Cập nhật giáo án" sau khi sửa.`;
+  } catch (err) {
+    toast.add({ severity: 'error', summary: 'Lỗi', detail: err.message, life: 5000 });
+    router.push({ name: 'lesson' });
+  }
+};
+
+const loadPlans = async () => {
+  loadingList.value = true;
+  try {
+    const res = await fetch('/api/lesson-plans');
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `Lỗi tải danh sách (HTTP ${res.status}).`);
+    plans.value = Array.isArray(data) ? data : [];
+  } catch (err) {
+    listStatus.value = 'error';
+    listMessage.value = err.message;
+  } finally {
+    loadingList.value = false;
+  }
+};
+
+const showList = () => router.push({ name: 'lesson-saved' });
+
+const backToEditor = () => router.push({ name: 'lesson' });
+
+const fillPlan = (p) => {
+  level.value = p.level || 'primary';
+  grade.value = p.grade || 'Lớp 3';
+  subject.value = p.subject || 'Toán';
+  lessonName.value = p.lesson_name || '';
+  duration.value = p.duration || '1 tiết';
+  goal.value = p.goal || '';
+  content.value = p.content || '';
+  try {
+    const parsed = JSON.parse(p.source_url || '[]');
+    sourceUrls.value = Array.isArray(parsed) ? parsed : (p.source_url ? [p.source_url] : []);
+  } catch {
+    sourceUrls.value = p.source_url ? [p.source_url] : [];
+  }
+  generated.value = p.generated_content || '';
+};
+
+const openPlan = (p) => router.push({ name: 'lesson-edit', params: { id: p.id } });
+
+const removePlan = async (p) => {
+  try {
+    const res = await fetch(`/api/lesson-plans/${p.id}`, { method: 'DELETE' });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `Xóa thất bại (HTTP ${res.status}).`);
+    plans.value = plans.value.filter((x) => x.id !== p.id);
+    listStatus.value = 'success';
+    listMessage.value = `Đã xóa giáo án #${p.id} (${p.lesson_name}).`;
+    toast.add({ severity: 'success', summary: 'Đã xóa', detail: `Đã xóa giáo án #${p.id}`, life: 4000 });
+  } catch (err) {
+    listStatus.value = 'error';
+    listMessage.value = err.message;
+    toast.add({ severity: 'error', summary: 'Lỗi', detail: err.message, life: 5000 });
+  }
+};
+
+onMounted(loadPlans);
+
+// Đồng bộ subView/editingId khi URL đổi (reload, back/forward, điều hướng)
+watch(() => route.name, (name) => {
+  if (name === 'lesson-saved') {
+    subView.value = 'list';
+    editingId.value = null;
+    loadPlans();
+  } else if (name === 'lesson-edit') {
+    subView.value = 'editor';
+    loadPlanById(Number(route.params.id));
+  } else if (name === 'lesson') {
+    subView.value = 'editor';
+    editingId.value = null;
+  }
+}, { immediate: true });
+
+const cancelEdit = () => {
+  editingId.value = null;
+  flowStatus.value = 'info';
+  flowMessage.value = 'Đã hủy chỉnh sửa.';
+  router.push({ name: 'lesson' });
+};
 
 const rescanOcr = async () => {
   const images = sourceUrls.value.filter((u) => /\.(png|jpe?g|webp|gif|bmp)(\?.*)?$/i.test(u));
@@ -121,11 +264,12 @@ const generateLesson = async () => {
   const dur = selectPanel.value?.duration || duration.value;
   loading.value = true;
   flowStatus.value = 'loading';
-  flowMessage.value = `Đang đọc ${sourceUrls.value.length} nguồn...`;
+  flowMessage.value = `Đang đọc ${sourceUrls.value.length} nguồn từ kho OCR...`;
   try {
     if (!sourceUrls.value.length) {
       throw new Error('Chưa có nguồn nào. Hãy thêm ít nhất một URL.');
     }
+    // Luôn lấy nội dung mới nhất từ kho OCR (ảnh chưa có sẽ được OCR mới)
     const fetchRes = await fetch('/api/fetch-book', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -144,7 +288,6 @@ const generateLesson = async () => {
       throw new Error('Nguồn không trả về nội dung văn bản.');
     }
     const cachedCount = (bookData.results || []).filter((r) => r.cached).length;
-    const freshCount = (bookData.results || []).length - cachedCount;
     const failures = bookData.failures || [];
     if (cachedCount) {
       toast.add({
@@ -163,14 +306,13 @@ const generateLesson = async () => {
       });
     }
 
-    const excerpt = combined.slice(0, 2000);
-    const suffix = combined.length > 2000 ? '...' : '';
-    generated.value = `KHUNG GIÁO ÁN\n${levelLabel()} - ${grade.value} - ${subject.value}\nBài: ${lessonName.value}\nThời lượng: ${dur}\n\nYÊU CẦU CẦN ĐẠT\n${goal.value}\n\nNỘI DUNG TỪ SÁCH\n${excerpt}${suffix}\n\nTIẾN TRÌNH\n1. Khởi động\n2. Hình thành kiến thức\n3. Luyện tập\n4. Vận dụng\n5. Đánh giá`;
+    // Lưu TOÀN BỘ nội dung nguồn; chỉ hiển thị gọn trong khung xem trước
+    generated.value = `KHUNG GIÁO ÁN\n${levelLabel()} - ${grade.value} - ${subject.value}\nBài: ${lessonName.value}\nThời lượng: ${dur}\n\nYÊU CẦU CẦN ĐẠT\n${goal.value}\n\nNỘI DUNG TỪ SÁCH\n${combined}\n\nTIẾN TRÌNH\n1. Khởi động\n2. Hình thành kiến thức\n3. Luyện tập\n4. Vận dụng\n5. Đánh giá`;
 
     flowStatus.value = 'loading';
-    flowMessage.value = 'Đang lưu giáo án...';
-    const saveRes = await fetch('/api/lesson-plans', {
-      method: 'POST',
+    flowMessage.value = editingId.value ? 'Đang cập nhật giáo án...' : 'Đang lưu giáo án...';
+    const saveRes = await fetch(editingId.value ? `/api/lesson-plans/${editingId.value}` : '/api/lesson-plans', {
+      method: editingId.value ? 'PUT' : 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         level: level.value,
@@ -189,9 +331,13 @@ const generateLesson = async () => {
       throw new Error(saveData.error || `Không thể lưu giáo án (HTTP ${saveRes.status}).`);
     }
 
+    const wasEditing = !!editingId.value;
+    editingId.value = null;
     flowStatus.value = 'success';
-    flowMessage.value = 'Đã lưu giáo án vào cơ sở dữ liệu.';
-    toast.add({ severity: 'success', summary: 'Thành công', detail: 'Đã lưu giáo án vào cơ sở dữ liệu', life: 4000 });
+    flowMessage.value = wasEditing ? 'Đã cập nhật giáo án vào cơ sở dữ liệu.' : 'Đã lưu giáo án vào cơ sở dữ liệu.';
+    toast.add({ severity: 'success', summary: 'Thành công', detail: flowMessage.value, life: 4000 });
+    if (route.name === 'lesson-edit') router.replace({ name: 'lesson' });
+    loadPlans();
   } catch (err) {
     flowStatus.value = 'error';
     flowMessage.value = err.message;

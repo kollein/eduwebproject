@@ -12,15 +12,20 @@
 </template>
 
 <script setup>
+import { useToast } from 'primevue/usetoast';
+
 const props = defineProps({
   content: { type: String, default: '' }
 });
 
+const toast = useToast();
+
 const copy = async () => {
   try {
     await navigator.clipboard.writeText(props.content);
+    toast.add({ severity: 'success', summary: 'Đã sao chép', detail: 'Nội dung giáo án đã được sao chép vào clipboard.', life: 3000 });
   } catch (e) {
-    /* clipboard không khả dụng */
+    toast.add({ severity: 'error', summary: 'Không thể sao chép', detail: 'Trình duyệt không cho phép truy cập clipboard.', life: 4000 });
   }
 };
 </script>

@@ -1,5 +1,6 @@
 import { createApp } from 'vue';
 import App from './App.vue';
+import router from './router';
 import PrimeVue from 'primevue/config';
 import { definePreset } from '@primeuix/themes';
 import Aura from '@primeuix/themes/aura';
@@ -43,6 +44,7 @@ app.use(PrimeVue, {
   }
 });
 app.use(ToastService);
+app.use(router);
 
 app.component('Card', Card);
 app.component('Button', Button);

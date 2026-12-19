@@ -18,7 +18,8 @@
     "express": "^4.19.2",
     "primeicons": "^8.1.0",
     "sqlite": "^5.1.1",
-    "sqlite3": "^5.1.7"
+    "sqlite3": "^5.1.7",
+    "vue-router": "^4.6.5"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^5.2.4",

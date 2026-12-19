@@ -2,7 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import axios from 'axios';
-import { initDB, saveLessonPlan, getLessonPlans, getOcrCache, upsertOcrCache } from './db.js';
+import { initDB, saveLessonPlan, getLessonPlans, getLessonPlan, updateLessonPlan, deleteLessonPlan, getOcrCache, upsertOcrCache, deleteOcrCache, renameOcrCache, getAllOcrCache } from './db.js';
 
 dotenv.config();
 
@@ -88,6 +88,36 @@ app.get('/api/lesson-plans', async (req, res) => {
   }
 });
 
+app.get('/api/lesson-plans/:id', async (req, res) => {
+  try {
+    const plan = await getLessonPlan(req.params.id);
+    if (!plan) return res.status(404).json({ error: 'Không tìm thấy giáo án.' });
+    res.json(plan);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.put('/api/lesson-plans/:id', async (req, res) => {
+  try {
+    const changes = await updateLessonPlan(req.params.id, req.body);
+    if (!changes) return res.status(404).json({ error: 'Không tìm thấy giáo án.' });
+    res.json({ message: 'Đã cập nhật giáo án' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.delete('/api/lesson-plans/:id', async (req, res) => {
+  try {
+    const changes = await deleteLessonPlan(req.params.id);
+    if (!changes) return res.status(404).json({ error: 'Không tìm thấy giáo án.' });
+    res.json({ message: 'Đã xóa giáo án' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 app.post('/api/lesson-plans', async (req, res) => {
   try {
     const id = await saveLessonPlan(req.body);
@@ -167,6 +197,43 @@ app.post('/api/fetch-book', async (req, res) => {
     failures,
     combined: results.map((r) => `--- Nguồn: ${r.url} ---\n${r.content}`).join('\n\n')
   });
+});
+
+app.get('/api/ocr-cache', async (req, res) => {
+  try {
+    const rows = await getAllOcrCache();
+    res.json(rows.map((r) => ({
+      url: r.url,
+      label: r.label || null,
+      content: r.content,
+      content_length: r.content.length,
+      model: r.model,
+      updated_at: r.updated_at
+    })));
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.put('/api/ocr-cache/:urlEncoded', async (req, res) => {
+  try {
+    const url = decodeURIComponent(req.params.urlEncoded);
+    await renameOcrCache(url, req.body.label);
+    res.json({ message: 'Đã cập nhật nhãn' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.delete('/api/ocr-cache/:urlEncoded', async (req, res) => {
+  try {
+    const url = decodeURIComponent(req.params.urlEncoded);
+    const changes = await deleteOcrCache(url);
+    if (!changes) return res.status(404).json({ error: 'Không tìm thấy trong kho OCR.' });
+    res.json({ message: 'Đã xóa khỏi kho OCR' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 app.post('/api/rescan', async (req, res) => {

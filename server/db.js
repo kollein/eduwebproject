@@ -33,6 +33,10 @@ export async function initDB() {
       content TEXT NOT NULL,
       model TEXT,
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE TABLE IF NOT EXISTS ocr_cache_meta (
+      url TEXT PRIMARY KEY,
+      label TEXT
     )
   `);
   console.log('SQLite database initialized');
@@ -62,6 +66,24 @@ export async function deleteOcrCache(url) {
   await db.run('DELETE FROM ocr_cache WHERE url = ?', url);
 }
 
+export async function renameOcrCache(url, label) {
+  const stmt = await db.prepare(`
+    INSERT INTO ocr_cache_meta (url, label) VALUES (?, ?)
+    ON CONFLICT(url) DO UPDATE SET label = excluded.label
+  `);
+  await stmt.run(url, label || null);
+  await stmt.finalize();
+}
+
+export async function getAllOcrCache() {
+  return await db.all(`
+    SELECT c.url, c.content, c.model, c.updated_at, m.label
+    FROM ocr_cache c
+    LEFT JOIN ocr_cache_meta m ON m.url = c.url
+    ORDER BY c.updated_at DESC
+  `);
+}
+
 export async function saveLessonPlan(data) {
   const stmt = await db.prepare(`
     INSERT INTO lesson_plans (level, grade, subject, lesson_name, duration, goal, content, source_url, generated_content)
@@ -77,4 +99,28 @@ export async function saveLessonPlan(data) {
 
 export async function getLessonPlans() {
   return await db.all('SELECT * FROM lesson_plans ORDER BY created_at DESC');
+}
+
+export async function getLessonPlan(id) {
+  return await db.get('SELECT * FROM lesson_plans WHERE id = ?', id);
+}
+
+export async function updateLessonPlan(id, data) {
+  const stmt = await db.prepare(`
+    UPDATE lesson_plans
+    SET level = ?, grade = ?, subject = ?, lesson_name = ?, duration = ?,
+        goal = ?, content = ?, source_url = ?, generated_content = ?
+    WHERE id = ?
+  `);
+  const result = await stmt.run(
+    data.level, data.grade, data.subject, data.lesson_name, data.duration,
+    data.goal, data.content, data.source_url, data.generated_content, id
+  );
+  await stmt.finalize();
+  return result.changes;
+}
+
+export async function deleteLessonPlan(id) {
+  const result = await db.run('DELETE FROM lesson_plans WHERE id = ?', id);
+  return result.changes;
 }

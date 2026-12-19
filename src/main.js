@@ -12,6 +12,7 @@ import InputText from 'primevue/inputtext';
 import Textarea from 'primevue/textarea';
 import Select from 'primevue/select';
 import Toast from 'primevue/toast';
+import Paginator from 'primevue/paginator';
 import 'primeicons/primeicons.css';
 import './assets/main.css';
 
@@ -52,5 +53,6 @@ app.component('InputText', InputText);
 app.component('Textarea', Textarea);
 app.component('Select', Select);
 app.component('Toast', Toast);
+app.component('Paginator', Paginator);
 
 app.mount('#app');

@@ -673,6 +673,12 @@ html, body {
   flex-shrink: 0;
 }
 
+.ev-paginator {
+  margin-top: 12px;
+  background: transparent;
+}
+
+
 
 
 

@@ -27,8 +27,9 @@
         <p>{{ search ? 'Không tìm thấy mục nào khớp.' : 'Kho OCR đang trống. Ảnh bạn quét khi soạn giáo án sẽ được lưu tự động vào đây.' }}</p>
       </div>
 
-      <div v-else class="ev-ocr-list">
-        <div v-for="item in filtered" :key="item.url" class="ev-ocr-item">
+      <div v-else>
+      <div class="ev-ocr-list">
+        <div v-for="item in pagedItems" :key="item.url" class="ev-ocr-item">
           <a
             v-if="isImage(item.url)"
             :href="item.url"
@@ -77,12 +78,20 @@
           </div>
         </div>
       </div>
+      <Paginator
+        v-if="filtered.length > ocrPageSize"
+        :rows="ocrPageSize"
+        :totalRecords="filtered.length"
+        v-model:first="ocrFirst"
+        class="ev-paginator"
+      />
+      </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue';
 import { useToast } from 'primevue/usetoast';
 import StatusBox from '../components/ui/StatusBox.vue';
 
@@ -112,6 +121,12 @@ const filtered = computed(() => {
     removeDiacritics(i.url.toLowerCase()).includes(q)
   );
 });
+
+const ocrFirst = ref(0);
+const ocrPageSize = 5;
+const pagedItems = computed(() => filtered.value.slice(ocrFirst.value, ocrFirst.value + ocrPageSize));
+// Reset về trang 1 khi search đổi
+watch(search, () => { ocrFirst.value = 0; });
 
 const defaultLabel = (item) => {
   try {

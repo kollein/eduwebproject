@@ -15,8 +15,9 @@
       <StatusBox v-if="listMessage" :status="listStatus" :message="listMessage" :visible="!!listMessage" />
       <div v-if="loadingList" class="ev-url-hint"><i class="pi pi-spin pi-spinner"></i> Đang tải danh sách...</div>
       <div v-else-if="!plans.length" class="ev-url-hint"><i class="pi pi-info-circle"></i> Chưa có giáo án nào được lưu.</div>
-      <div v-else class="ev-plan-list">
-        <div v-for="p in plans" :key="p.id" class="ev-plan-item">
+      <div v-else>
+      <div class="ev-plan-list">
+        <div v-for="p in pagedPlans" :key="p.id" class="ev-plan-item">
           <div class="ev-plan-item__main">
             <div class="ev-plan-item__title">{{ p.lesson_name }}</div>
             <div class="ev-plan-item__meta">{{ p.level }} · {{ p.grade }} · {{ p.subject }} · {{ p.duration }} · {{ p.created_at }}</div>
@@ -26,6 +27,14 @@
             <Button label="Xóa" icon="pi pi-trash" severity="danger" outlined size="small" @click="removePlan(p)" />
           </div>
         </div>
+      </div>
+      <Paginator
+        v-if="plans.length > planPageSize"
+        :rows="planPageSize"
+        :totalRecords="plans.length"
+        v-model:first="planFirst"
+        class="ev-paginator"
+      />
       </div>
     </div>
 
@@ -87,7 +96,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from 'vue';
+import { ref, onMounted, watch, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useToast } from 'primevue/usetoast';
 import SelectPanel from '../components/layout/SelectPanel.vue';
@@ -121,6 +130,9 @@ const loadingList = ref(false);
 const listStatus = ref('info');
 const listMessage = ref('');
 const editingId = ref(null);
+const planFirst = ref(0);
+const planPageSize = 5;
+const pagedPlans = computed(() => plans.value.slice(planFirst.value, planFirst.value + planPageSize));
 
 const loadPlanById = async (id) => {
   if (!id) return;

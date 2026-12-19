@@ -8,14 +8,17 @@
     "dev": "concurrently \"npm run server\" \"npm run client\"",
     "server": "node server/index.js",
     "client": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "kill-port": "npx kill-port 5173 && npx kill-port 3001"
   },
   "dependencies": {
     "@primeuix/themes": "^3.1.1",
     "axios": "^1.7.7",
     "cors": "^2.8.5",
+    "docx": "^9.18.0",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
+    "file-saver": "^2.0.5",
     "primeicons": "^8.1.0",
     "sqlite": "^5.1.1",
     "sqlite3": "^5.1.7",

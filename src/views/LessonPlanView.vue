@@ -90,7 +90,7 @@
       <StatusBox :status="flowStatus" :message="flowMessage" :visible="!!flowMessage" />
     </div>
 
-    <ResultBox :content="generated" />
+    <ResultBox :content="generated" :file-name="lessonName || 'giao-an'" />
     </template>
   </div>
 </template>

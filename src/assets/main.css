@@ -251,6 +251,7 @@ html, body {
 }
 
 .ev-stack { display: grid; gap: 12px; min-width: 0; max-width: 100%; }
+.ev-stack > * { min-width: 0; max-width: 100%; }
 .ev-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 
 /* Select panel */
@@ -287,6 +288,9 @@ html, body {
 .ev-status--error { background: #fee2e2; color: #b91c1c; }
 
 .ev-result {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
   background: #f8fafc;
   border: 1px solid var(--ev-border);
   border-radius: 12px;
@@ -294,7 +298,11 @@ html, body {
 }
 
 .ev-result__pre {
+  min-width: 0;
+  max-width: 100%;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   font-family: ui-monospace, 'Cascadia Mono', monospace;
   font-size: 13px;
   line-height: 1.6;

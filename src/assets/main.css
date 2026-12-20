@@ -239,6 +239,9 @@ html, body {
 
 /* Cards */
 .ev-card {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   background: var(--ev-surface);
   border: 1px solid var(--ev-border);
   border-radius: 16px;
@@ -305,8 +308,11 @@ html, body {
 
   .ev-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ev-card { min-width: 0; }
-  .ev-card-head { flex-wrap: wrap; }
-  .ev-url-chip__text { max-width: 160px; }
+  .ev-card-head { flex-wrap: wrap; min-width: 0; }
+  .ev-card-head__title { min-width: 0; overflow-wrap: anywhere; }
+  .ev-url-chip__text { max-width: min(160px, 40vw); }
+  .ev-url-box { padding: 6px; }
+  .ev-url-box__input { flex-basis: 100px; }
   .ev-ocr-item__actions .p-button { padding-left: 8px; padding-right: 8px; }
 }
 
@@ -386,13 +392,16 @@ html, body {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .ev-url-chip {
   display: inline-flex;
+  min-width: 0;
   align-items: center;
   gap: 6px;
-  max-width: 100%;
+  max-width: calc(100% - 2px);
   padding: 3px 6px 3px 4px;
   border: 1px solid #e5e7eb;
   border-radius: 8px;
@@ -411,7 +420,8 @@ html, body {
 .ev-url-chip__icon { color: #6b7280; font-size: 12px; }
 
 .ev-url-chip__text {
-  max-width: 220px;
+  min-width: 0;
+  max-width: min(220px, 100%);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

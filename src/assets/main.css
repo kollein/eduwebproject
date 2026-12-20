@@ -18,6 +18,8 @@
 html, body {
   margin: 0;
   padding: 0;
+  max-width: 100%;
+  overflow-x: hidden;
   font-family: 'Segoe UI', system-ui, sans-serif;
   background: var(--ev-bg);
   color: var(--ev-text);
@@ -296,16 +298,33 @@ html, body {
   margin: 0;
 }
 
-@media (max-width: 900px) {
-  .ev-sidebar { width: 205px; }
+@media (max-width: 1100px) {
+  :root { --ev-sidebar-w: 205px; }
+  .ev-content { padding: 18px; }
   .ev-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ev-card { min-width: 0; }
+  .ev-card-head { flex-wrap: wrap; }
+  .ev-url-chip__text { max-width: 160px; }
+  .ev-ocr-item__actions .p-button { padding-left: 8px; padding-right: 8px; }
+}
+
+@media (max-width: 900px) {
+  .ev-sidebar { width: 190px; }
+  .ev-content { padding: 16px; }
 }
 
 @media (max-width: 768px) {
+  .ev-shell { display: block; }
+  .ev-sidebar { position: relative; width: 100%; height: auto; min-height: 0; border-right: 0; border-bottom: 1px solid var(--ev-border); }
+  .ev-sidebar__nav { display: flex; overflow-x: auto; padding: 6px 10px; }
+  .ev-sidebar__item { flex: 0 0 auto; white-space: nowrap; }
+  .ev-sidebar__note, .ev-sidebar__profile { display: none; }
   .ev-select-grid { grid-template-columns: 1fr; }
   .ev-form-grid { grid-template-columns: 1fr; }
   .ev-grid { grid-template-columns: 1fr; }
   .ev-hero__robot { display: none; }
+  .ev-plan-item, .ev-ocr-item { flex-wrap: wrap; }
+  .ev-ocr-item__actions { flex-direction: row; width: 100%; }
 }
 
 /* Reusable component utilities (không phụ thuộc Tailwind) */

@@ -4,7 +4,7 @@
       <div>
         <span class="ev-pill ev-pill--blue">PHIÊN BẢN 1.0 · SOẠN GIÁO ÁN AI</span>
         <h2>Chào mừng bạn đến với EDUVERSE AI!</h2>
-        <p>Chọn lớp và môn học ở thanh phía trên. EDUVERSE sẽ đọc nội dung sách giáo khoa từ nguồn công khai và soạn khung giáo án theo yêu cầu cần đạt mà bạn nhập.</p>
+        <p>Chọn một chức năng để bắt đầu: soạn kế hoạch bài dạy, tạo bài tập từ nội dung OCR, tạo đề kiểm tra hoặc quản lý kho nguồn đã lưu.</p>
         <Button label="Soạn giáo án cho lựa chọn này" icon="pi pi-arrow-right" iconPos="right" @click="go('lesson')" />
       </div>
       <div class="ev-hero__robot">🤖</div>
@@ -22,7 +22,7 @@
       </div>
     </div>
 
-    <StatusBox status="info" message="Hiện tại đang tập trung phát triển chức năng Soạn giáo án. Các chức năng còn lại sẽ được bổ sung trong phiên bản kế tiếp." visible />
+    <StatusBox status="info" message="EDUVERSE hỗ trợ soạn giáo án theo template, tạo bài tập bám sát nội dung OCR từ sách, tạo đề kiểm tra và quản lý kho OCR đã lưu." visible />
   </div>
 </template>
 
@@ -34,11 +34,9 @@ const router = useRouter();
 const go = (key) => router.push(key === 'home' ? '/' : `/${key}`);
 
 const actions = [
-  { key: 'catalog', title: 'Tra cứu học liệu', desc: 'Tạo liên kết tìm sách và bài học theo lớp, môn.', icon: '🔎', tint: 'sky' },
-  { key: 'curriculum', title: 'Bản đồ chương trình', desc: 'Xem môn học, mạch nội dung và yêu cầu cần đạt.', icon: '🗺️', tint: 'blue' },
-  { key: 'lesson', title: 'Soạn giáo án', desc: 'Đọc SGK từ nguồn công khai và lập khung bài dạy.', icon: '📖', tint: 'purple' },
-  { key: 'practice', title: 'Tạo bài tập', desc: 'Thiết kế theo mạch kiến thức và đặc trưng môn học.', icon: '✏️', tint: 'orange' },
-  { key: 'exam', title: 'Tạo đề kiểm tra', desc: 'Chọn căn cứ, phạm vi, ma trận và hướng dẫn chấm.', icon: '📝', tint: 'teal' },
-  { key: 'saved', title: 'Nguồn đã lưu', desc: 'Quản lý đường dẫn nguồn đã đánh dấu.', icon: '🔖', tint: 'pink' }
+  { key: 'lesson', title: 'Soạn giáo án', desc: 'Soạn kế hoạch bài dạy theo template 2345/5512, bám sát nội dung OCR.', icon: '📖', tint: 'purple' },
+  { key: 'practice', title: 'Tạo bài tập', desc: 'Tạo phiếu bài tập theo môn học từ nội dung sách đã quét.', icon: '✏️', tint: 'orange' },
+  { key: 'exam', title: 'Tạo đề kiểm tra', desc: 'Chuẩn bị đề kiểm tra theo phạm vi và yêu cầu của bài học.', icon: '📝', tint: 'teal' },
+  { key: 'saved', title: 'Nguồn đã lưu', desc: 'Tìm kiếm, xem, sửa và rescan nội dung trong kho OCR.', icon: '🔖', tint: 'pink' }
 ];
 </script>

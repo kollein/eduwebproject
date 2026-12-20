@@ -19,7 +19,6 @@ html, body {
   margin: 0;
   padding: 0;
   max-width: 100%;
-  overflow-x: hidden;
   font-family: 'Segoe UI', system-ui, sans-serif;
   background: var(--ev-bg);
   color: var(--ev-text);
@@ -298,9 +297,12 @@ html, body {
   margin: 0;
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1300px) {
   :root { --ev-sidebar-w: 205px; }
-  .ev-content { padding: 18px; }
+  .ev-content { padding: 16px; }
+  .ev-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ev-select-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
   .ev-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ev-card { min-width: 0; }
   .ev-card-head { flex-wrap: wrap; }
@@ -316,8 +318,8 @@ html, body {
 @media (max-width: 768px) {
   .ev-shell { display: block; }
   .ev-sidebar { position: relative; width: 100%; height: auto; min-height: 0; border-right: 0; border-bottom: 1px solid var(--ev-border); }
-  .ev-sidebar__nav { display: flex; overflow-x: auto; padding: 6px 10px; }
-  .ev-sidebar__item { flex: 0 0 auto; white-space: nowrap; }
+  .ev-sidebar__nav { display: flex; flex-wrap: wrap; padding: 6px 10px; }
+  .ev-sidebar__item { flex: 1 1 auto; min-width: 0; white-space: normal; }
   .ev-sidebar__note, .ev-sidebar__profile { display: none; }
   .ev-select-grid { grid-template-columns: 1fr; }
   .ev-form-grid { grid-template-columns: 1fr; }
@@ -365,6 +367,7 @@ html, body {
 
 /* Multi-URL chip input */
 .ev-url-box {
+  min-width: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -418,7 +421,7 @@ html, body {
 .ev-url-chip__text:hover { text-decoration: underline; }
 
 .ev-url-chip__edit {
-  width: 320px;
+  width: min(320px, 100%);
   max-width: 100%;
   border: 1px solid #6366f1;
   border-radius: 6px;
@@ -444,8 +447,8 @@ html, body {
 .ev-url-chip__btn--danger:hover { background: #fee2e2; color: #dc2626; }
 
 .ev-url-box__input {
-  flex: 1;
-  min-width: 180px;
+  flex: 1 1 120px;
+  min-width: 0;
   border: none;
   outline: none;
   font-size: 13px;
@@ -507,6 +510,7 @@ html, body {
 
 /* OCR cache (Nguồn đã lưu) */
 .ev-ocr-toolbar {
+  min-width: 0;
   display: flex;
   justify-content: flex-end;
   margin-top: 12px;

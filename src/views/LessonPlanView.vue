@@ -59,7 +59,7 @@
         </div>
         <div>
           <label class="ev-field-label">Template giáo án</label>
-          <Select v-model="template" :options="templates" optionLabel="label" optionValue="id" placeholder="Chọn template" />
+          <Select v-model="template" :options="availableTemplates" optionLabel="label" optionValue="id" placeholder="Chọn template" />
         </div>
       </div>
       <div class="ev-mt">
@@ -117,6 +117,13 @@ const lessonName = ref('');
 const duration = ref('1 tiết');
 const template = ref('');
 const templates = ref([]);
+const availableTemplates = computed(() => {
+  const isPrimary = level.value === 'primary';
+  const allowed = isPrimary ? '2345' : '5512';
+  const filtered = templates.value.filter((item) => item.id === allowed);
+  if (template.value !== allowed) template.value = allowed;
+  return filtered;
+});
 const goal = ref('');
 const content = ref('');
 const sourceUrls = ref([]);

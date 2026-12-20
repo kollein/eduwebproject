@@ -5,7 +5,7 @@ import axios from 'axios';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { initDB, saveLessonPlan, getLessonPlans, getLessonPlan, updateLessonPlan, deleteLessonPlan, getOcrCache, upsertOcrCache, deleteOcrCache, renameOcrCache, updateOcrContent, getAllOcrCache, savePracticeSet } from './db.js';
+import { initDB, saveLessonPlan, getLessonPlans, getLessonPlan, updateLessonPlan, deleteLessonPlan, getOcrCache, upsertOcrCache, deleteOcrCache, renameOcrCache, updateOcrContent, getAllOcrCache, savePracticeSet, getPracticeSets, getPracticeSet, updatePracticeSet, deletePracticeSet } from './db.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const TEMPLATES_DIR = path.join(__dirname, '..', 'src', 'lesson_plan_templates');
@@ -169,11 +169,40 @@ const fetchUrlContent = async (url) => {
   return { content, title: result?.title || new URL(url).hostname };
 };
 
+app.get('/api/practice-sets', async (req, res) => {
+  try { res.json(await getPracticeSets()); }
+  catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+app.get('/api/practice-sets/:id', async (req, res) => {
+  try {
+    const item = await getPracticeSet(req.params.id);
+    if (!item) return res.status(404).json({ error: 'Không tìm thấy bài tập.' });
+    res.json(item);
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+app.put('/api/practice-sets/:id', async (req, res) => {
+  try {
+    const changed = await updatePracticeSet(req.params.id, req.body);
+    if (!changed) return res.status(404).json({ error: 'Không tìm thấy bài tập.' });
+    res.json({ message: 'Đã cập nhật bài tập' });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+app.delete('/api/practice-sets/:id', async (req, res) => {
+  try {
+    const changed = await deletePracticeSet(req.params.id);
+    if (!changed) return res.status(404).json({ error: 'Không tìm thấy bài tập.' });
+    res.json({ message: 'Đã xóa bài tập' });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
 app.post('/api/generate-practice', async (req, res) => {
   const { level, grade, subject, lessonName, ocrContent } = req.body;
   if (!lessonName || !ocrContent) return res.status(400).json({ error: 'Thiếu tên bài học hoặc nội dung OCR.' });
   try {
-    const prompt = `Bạn là giáo viên ${subject || ''} tiểu học Việt Nam. Hãy tạo một phiếu bài tập hoàn chỉnh bằng tiếng Việt cho lớp ${grade || ''}, bài "${lessonName}". Dựa sát vào nội dung SGK OCR dưới đây, nhưng sáng tạo thêm bài tập phù hợp.\n\nNỘI DUNG OCR:\n${ocrContent}\n\nYÊU CẦU: Xuất Markdown; có tiêu đề, họ tên/lớp/ngày, hướng dẫn ngắn; 8-12 câu/bài tập đa dạng từ nhận biết đến vận dụng; câu hỏi cụ thể, không để placeholder; không đưa đáp án vào phần học sinh làm; cuối cùng thêm mục "ĐÁP ÁN VÀ HƯỚNG DẪN CHẤM" riêng cho giáo viên. Điều chỉnh theo đặc thù môn ${subject || ''}.`;
+    const prompt = `Bạn là giáo viên ${subject || ''} tiểu học Việt Nam. Hãy tạo một phiếu bài tập hoàn chỉnh bằng tiếng Việt cho lớp ${grade || ''}, bài "${lessonName}". Dựa sát vào nội dung SGK OCR dưới đây, nhưng sáng tạo thêm bài tập phù hợp.\n\nNỘI DUNG OCR:\n${ocrContent}\n\nYÊU CẦU: Viết bằng chữ tự nhiên, dễ đọc cho giáo viên và học sinh. Không dùng LaTeX, không dùng ký hiệu $...$, \\( ... \\), \\[ ... \\], \\dfrac, \\text hoặc mã HTML. Không dùng code fence ``` và không chèn ký tự ngoặc đặc biệt không cần thiết. Phép tính viết dạng văn bản bình thường, ví dụ "50 + 40 = ...", phân số viết "1/12". Xuất Markdown đơn giản; có tiêu đề, họ tên/lớp/ngày, hướng dẫn ngắn; 8-12 câu/bài tập đa dạng từ nhận biết đến vận dụng; câu hỏi cụ thể, không để placeholder; không đưa đáp án vào phần học sinh làm; cuối cùng thêm mục "ĐÁP ÁN VÀ HƯỚNG DẪN CHẤM" riêng cho giáo viên. Điều chỉnh theo đặc thù môn ${subject || ''}.`;
     const generated = (await callPlanModel(prompt))
       .replace(/^\s*```(?:markdown|md|text)?\s*\n?/i, '')
       .replace(/\n?\s*```\s*$/i, '')

@@ -64,12 +64,33 @@ export async function savePracticeSet(data) {
   `);
   const result = await stmt.run(data.level, data.grade, data.subject, data.lesson_name, data.source_urls, data.generated_content);
   await stmt.finalize();
-  // Giữ tối đa 100 bài: xóa các bản ghi cũ nhất vượt quá giới hạn.
   await db.run(`
     DELETE FROM practice_sets
     WHERE id NOT IN (SELECT id FROM practice_sets ORDER BY created_at DESC, id DESC LIMIT 100)
   `);
   return result.lastID;
+}
+
+export async function getPracticeSets() {
+  return await db.all('SELECT * FROM practice_sets ORDER BY created_at DESC, id DESC');
+}
+
+export async function getPracticeSet(id) {
+  return await db.get('SELECT * FROM practice_sets WHERE id = ?', id);
+}
+
+export async function updatePracticeSet(id, data) {
+  const result = await db.run(`
+    UPDATE practice_sets
+    SET level = ?, grade = ?, subject = ?, lesson_name = ?, source_urls = ?, generated_content = ?
+    WHERE id = ?
+  `, data.level, data.grade, data.subject, data.lesson_name, data.source_urls, data.generated_content, id);
+  return result.changes;
+}
+
+export async function deletePracticeSet(id) {
+  const result = await db.run('DELETE FROM practice_sets WHERE id = ?', id);
+  return result.changes;
 }
 
 export async function getOcrCache(urls) {

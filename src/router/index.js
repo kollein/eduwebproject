@@ -35,6 +35,8 @@ const router = createRouter({
       meta: { title: titles.lesson, subView: 'edit' }
     },
     { path: '/practice', name: 'practice', component: PracticeView, meta: { title: titles.practice } },
+    { path: '/practice/saved', name: 'practice-saved', component: PracticeView, meta: { title: titles.practice } },
+    { path: '/practice/:id/edit', name: 'practice-edit', component: PracticeView, meta: { title: titles.practice } },
     { path: '/exam', name: 'exam', component: HomeView, meta: { title: titles.exam } },
     { path: '/saved', name: 'saved', component: OcrCacheView, meta: { title: titles.saved } },
     { path: '/:pathMatch(.*)*', redirect: '/' }

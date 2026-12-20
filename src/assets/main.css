@@ -208,6 +208,26 @@ html, body {
 .ev-action-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: #d9d0ff; }
 .ev-action-card h3 { font-size: 12.5px; margin: 0 0 4px; }
 .ev-action-card p { margin: 0; color: #8490a5; font-size: 10px; line-height: 1.5; }
+
+.ev-recent-section { margin-top: 28px; }
+.ev-recent-list { display: grid; gap: 8px; }
+.ev-recent-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #e5e7eb;
+  text-align: left;
+  cursor: pointer;
+  transition: .15s;
+}
+.ev-recent-item:hover { transform: translateX(3px); box-shadow: var(--shadow); border-color: #d9d0ff; }
+.ev-recent-item__icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0; }
+.ev-recent-item__body { display: grid; gap: 3px; flex: 1; min-width: 0; }
+.ev-recent-item__body strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #1f2937; }
+.ev-recent-item__body small { color: #6b7280; font-size: 12px; }
+.ev-recent-item__arrow { color: #9ca3af; }
 .ev-action-icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 19px; margin-bottom: 11px; }
 .tint-purple { background: #f0ebff; color: #7656d6; }
 .tint-blue { background: #eaf1ff; color: #4b7be5; }

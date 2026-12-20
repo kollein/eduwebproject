@@ -40,7 +40,8 @@ html, body {
 }
 
 .ev-content {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
   padding: 24px;
   max-width: 1200px;
   width: 100%;
@@ -249,7 +250,7 @@ html, body {
   box-shadow: 0 4px 12px rgb(15 23 42 / 0.04);
 }
 
-.ev-stack { display: grid; gap: 12px; }
+.ev-stack { display: grid; gap: 12px; min-width: 0; max-width: 100%; }
 .ev-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 
 /* Select panel */
@@ -374,6 +375,7 @@ html, body {
 /* Multi-URL chip input */
 .ev-url-box {
   min-width: 0;
+  width: 100%;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -411,6 +413,7 @@ html, body {
 
 .ev-url-chip__thumb {
   width: 28px;
+  flex: 0 0 28px;
   height: 28px;
   object-fit: cover;
   border-radius: 6px;
